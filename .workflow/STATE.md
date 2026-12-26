@@ -7,7 +7,7 @@
 ## Qué mirar en VERIFY
 
 - `config/` recortado: sesión, cookie y remitente del correo.
-- Registro y reenvío con el correo caído, probados en un servidor servido por Apache.
+- Registro y reenvío con el correo caído, probados con Apache.
 - El p95 de la entrada no se ha vuelto a medir, ni se ha probado en el móvil.
 
 ## Anotado para más adelante
@@ -28,8 +28,8 @@
 
 - La IA no puede leer ni escribir `.env` ni `.env.example`.
 - La base real es la de uso diario; hay una copia en `~/habit-tracker-backups/`.
-- Los tests corren como `root` y Apache como `www-data`: lo que falle solo en la web puede ser de permisos.
-- Fortify solo tiene activos el registro y la verificación. Socialite llega en el ticket 23; antes Diego crea las credenciales de Google.
+- Tests como `root`, Apache como `www-data`: un fallo solo web puede ser de permisos.
+- Fortify solo tiene activos el registro y la verificación. Para el ticket 23, Diego crea antes las credenciales de Google.
 - La aplicación ve todos los dispositivos como `172.18.0.1`. Si la entrada supera un p95 de 800 ms, Diego decide si se mueve el repositorio.
 
 ## Bloqueos
