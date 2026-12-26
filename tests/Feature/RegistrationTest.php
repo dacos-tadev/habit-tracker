@@ -28,7 +28,10 @@ class RegistrationTest extends TestCase
 
     public function test_a_visitor_registers_and_lands_on_today(): void
     {
-        $this->get('/register')->assertOk()->assertSee('name="timezone"', false);
+        // forms.js busca data-timezone para rellenar el campo (tests/js/forms.test.js).
+        $this->get('/register')->assertOk()
+            ->assertSee('name="timezone" data-timezone', false)
+            ->assertSee('src="/js/forms.js"', false);
 
         $this->post('/register', $this->form())->assertRedirect('/');
 

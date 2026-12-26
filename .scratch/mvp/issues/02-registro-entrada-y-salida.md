@@ -31,3 +31,5 @@
 - Las pantallas se revisaron en Edge sin ventana a 500 px de ancho, en claro y oscuro, con los contrastes calculados. La prueba en el móvil y el recorrido con teclado quedan para VERIFY.
 
 **2026-12-26.** Diego confirma que se registra en el ordenador, verifica el email desde Mailpit y entra y sale desde su móvil por la wifi.
+
+**2026-12-26.** Vuelta a BUILD: hay un test de que `forms.js` rellena la zona horaria del navegador (`tests/js/forms.test.js`) y otro de la negativa de `migrate:fresh` contra la base real (`DatabaseIsolationTest`, del ticket 01).

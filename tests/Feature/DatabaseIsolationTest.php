@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Providers\AppServiceProvider;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class DatabaseIsolationTest extends TestCase
@@ -32,12 +33,16 @@ class DatabaseIsolationTest extends TestCase
         DB::select('select * from habit_tracker.sessions');
     }
 
-    public function test_destructive_commands_are_refused_outside_the_test_database(): void
+    // El usuario de los tests no tiene permisos en la base real: sin la protección, el comando
+    // fallaría igual, pero sin decir «prohibited».
+    #[TestWith(['db:wipe'])]
+    #[TestWith(['migrate:fresh'])]
+    public function test_destructive_commands_are_refused_outside_the_test_database(string $command): void
     {
         config(['database.connections.mysql.database' => 'habit_tracker']);
         (new AppServiceProvider($this->app))->boot();
 
-        $this->artisan('db:wipe')
+        $this->artisan($command)
             ->expectsOutputToContain('prohibited')
             ->assertFailed();
     }
