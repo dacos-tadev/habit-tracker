@@ -28,3 +28,5 @@
 - El móvil de Diego (Android, Chrome) abre la página por `http://192.168.0.18:8000`. La aplicación lo ve como `172.18.0.1`, la puerta de enlace de Docker, igual que las peticiones de este ordenador. El límite de intentos de entrada no puede distinguir dispositivos por la IP, como ya preveía `docs/SPEC.md`.
 - La página de inicio responde con una mediana de 284 ms y un p95 de 347 ms. No hace falta mover el repositorio.
 - La negativa de `migrate:fresh` y `db:wipe` se probó con los comandos reales contra un MySQL temporal cuya base se llamaba `habit_tracker`, para no ejecutarlos sobre los datos de Diego. El test `DatabaseIsolationTest` cubre `db:wipe`.
+
+**2026-12-26.** Vuelta a BUILD: `config/` queda en cuatro ficheros. `cache.php`, `mail.php` y `session.php` guardan solo lo que cambia respecto al framework, y `fortify.php` es propio. Los otros siete eran copia de la plantilla y se han borrado. La sesión, el correo y la base de datos conservan los mismos valores.
