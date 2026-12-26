@@ -19,4 +19,9 @@ class UserFactory extends Factory
             'timezone' => 'Europe/Madrid',
         ];
     }
+
+    public function unverified(): static
+    {
+        return $this->state(['email_verified_at' => null]);
+    }
 }

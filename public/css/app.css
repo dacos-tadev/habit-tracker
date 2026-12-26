@@ -117,7 +117,8 @@ input[aria-invalid='true'] {
     color: var(--danger);
 }
 
-.alert {
+.alert,
+.status {
     margin: 0 0 1rem;
     padding: 0.75rem 0.875rem;
     border: 1px solid currentcolor;
@@ -164,6 +165,14 @@ button.quiet {
     button:active:not(:disabled) {
         transform: none;
     }
+}
+
+.status {
+    color: var(--accent);
+}
+
+.auth form + form {
+    margin-top: 1rem;
 }
 
 .switch {

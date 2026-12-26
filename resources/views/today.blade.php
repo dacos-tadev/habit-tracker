@@ -1,10 +1,7 @@
 <x-layout title="Today">
     <header class="topbar">
         <h1>Today</h1>
-        <form method="post" action="{{ route('logout') }}" data-busy="Logging out…">
-            @csrf
-            <button type="submit" class="quiet">Log out</button>
-        </form>
+        <x-logout />
     </header>
     <main>
         <div class="empty">
