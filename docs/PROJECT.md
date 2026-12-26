@@ -124,10 +124,20 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 
 ### Primera vez
 
-1. Copiar `.env.example` a `.env` y rellenar `DB_PASSWORD` y `APP_KEY` antes de arrancar MySQL.
-2. `docker compose run --rm app composer install`
-3. `docker compose run --rm app npm ci`
-4. `docker compose up -d` y `docker compose exec app php artisan migrate`
+1. Copiar `.env.example` a `.env` y rellenar `DB_PASSWORD` antes de arrancar MySQL. Sin ella, `docker compose` no ejecuta nada.
+2. Generar la clave de la aplicación con el comando de abajo y pegar la línea que imprime, completa y con `base64:`, en `APP_KEY` dentro de `.env`. No se usa `php artisan key:generate`, porque en este punto Laravel aún no está instalado.
+
+   ```
+   docker compose run --rm --no-deps app php -r "echo 'base64:'.base64_encode(random_bytes(32)), PHP_EOL;"
+   ```
+
+3. `docker compose run --rm app composer install`
+4. `docker compose run --rm app npm ci`
+5. `docker compose up -d` y `docker compose exec app php artisan migrate`
+
+### Actualizar una copia antigua
+
+Docker construye la imagen de `app` la primera vez y después la reutiliza. Si el `Dockerfile` ha cambiado desde entonces, hay que reconstruirla con `docker compose build app` y volver a arrancar con `docker compose up -d`. Con una imagen anterior al Sprint 1, a la que le falta el módulo `headers` de Apache, todas las páginas fallan.
 
 ### Entorno
 

@@ -30,3 +30,5 @@
 - La negativa de `migrate:fresh` y `db:wipe` se probó con los comandos reales contra un MySQL temporal cuya base se llamaba `habit_tracker`, para no ejecutarlos sobre los datos de Diego. El test `DatabaseIsolationTest` cubre `db:wipe`.
 
 **2026-12-26.** Vuelta a BUILD: `config/` queda en cuatro ficheros. `cache.php`, `mail.php` y `session.php` guardan solo lo que cambia respecto al framework, y `fortify.php` es propio. Los otros siete eran copia de la plantilla y se han borrado. La sesión, el correo y la base de datos conservan los mismos valores.
+
+**2026-12-26.** Vuelta a BUILD: `docs/PROJECT.md` explica cómo generar `APP_KEY` en la primera instalación y cuándo reconstruir la imagen.
