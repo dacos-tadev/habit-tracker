@@ -7,7 +7,7 @@ RUN apt-get update \
     && docker-php-ext-install pdo_mysql \
     && pecl install pcov \
     && docker-php-ext-enable pcov \
-    && a2enmod rewrite
+    && a2enmod rewrite headers
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node

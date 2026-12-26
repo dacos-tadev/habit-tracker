@@ -23,3 +23,8 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Sin compilación los nombres no llevan versión: el navegador comprueba siempre si han cambiado.
+<FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache"
+</FilesMatch>
