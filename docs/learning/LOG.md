@@ -26,3 +26,9 @@ D: El enlace de verificación se firma sobre una copia del generador de URL, en 
 C: Clonar un objeto en PHP copia sus referencias internas sin duplicarlas, así que la copia puede seguir usando piezas que pertenecen al original.
 E: El test con un Host falso pasaba aunque el origen fijo fallaba tras generar una ruta; la lección es probar también el estado previo que cambia el resultado.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-26 · verify · Sprint 1
+D: Probamos la negativa de migrate:fresh contra un MySQL desechable llamado habit_tracker, en lugar de la base real, porque un fallo de la protección habría borrado los datos.
+C: La firma de un enlace de Laravel incluye el origen, así que el mismo enlace abierto por otra dirección o por otro puerto deja de ser válido.
+E: Con Mailpit caído el registro muestra un error 500 y deja la cuenta creada; la lección es probar también los fallos de los servicios externos.
+R: PREREQ DEVELOPMENT-TOOLS
