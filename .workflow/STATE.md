@@ -2,7 +2,7 @@
 
 - **Fase:** BUILD, Sprint 1. Los tickets 01, 02 y 03 quedaron terminados el 2026-12-26.
 - **Hecho:** plan completo (`docs/SPEC.md`, `docs/SPRINTS.md`, 23 tickets y ADR 0001 a 0013). Registro, verificación del email, entrada y salida con Fortify. Las cuatro comprobaciones terminan en 0, con un 100 % de cobertura de PHP.
-- **Siguiente paso:** verificar el Sprint 1 y cerrarlo con `/cierre`, donde se hace la revisión del código. Diego tiene que probar en su móvil que entra y sale por la wifi.
+- **Siguiente paso:** verificar el Sprint 1 y cerrarlo con `/cierre`, donde se hace la revisión del código. El 2026-12-26 Diego confirmó que se registra, verifica el email y que entra y sale desde su móvil por la wifi.
 
 ## Decisiones vivas
 

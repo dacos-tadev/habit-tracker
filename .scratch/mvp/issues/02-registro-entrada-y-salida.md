@@ -29,3 +29,5 @@
 - Antes de migrar se copió la base a `~/habit-tracker-backups/antes-ticket-02.sql`, fuera del repositorio.
 - La cabecera `Cache-Control: no-cache` de CSS y JavaScript necesita `mod_headers`, así que hay que reconstruir la imagen (`docker compose build app`) en otro ordenador o copia antigua.
 - Las pantallas se revisaron en Edge sin ventana a 500 px de ancho, en claro y oscuro, con los contrastes calculados. La prueba en el móvil y el recorrido con teclado quedan para VERIFY.
+
+**2026-12-26.** Diego confirma que se registra en el ordenador, verifica el email desde Mailpit y entra y sale desde su móvil por la wifi.
