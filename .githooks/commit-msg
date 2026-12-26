@@ -1,0 +1,15 @@
+#!/bin/sh
+# Rechaza commits con rastros de autoria de IA: el autor es solo Diego.
+# Mismos patrones que $PatronesAutoria en ~/.claude/workflow/comun.ps1. La palabra "Claude" sola no bloquea.
+# Con "git commit -v", lo que va tras la linea de corte es el diff y no forma parte del mensaje. Git pone detras
+# otra linea con "#"; si no esta (un fichero de "git commit -F"), el resto si es mensaje y se revisa.
+hallazgos=$(awk 'corte && /^#/ { exit } { corte = /^# -+ >8 -+$/; print }' "$1" | grep -inE \
+    -e 'Co-Authored-By:.*(Claude|Anthropic)' \
+    -e 'Generated with.*Claude' \
+    -e 'Claude-Session')
+if [ -n "$hallazgos" ]; then
+    echo "commit-msg: el mensaje lleva rastros de autoria de IA. Quita estas lineas:" >&2
+    echo "$hallazgos" >&2
+    exit 1
+fi
+exit 0

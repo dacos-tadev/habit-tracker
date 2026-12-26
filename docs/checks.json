@@ -1,0 +1,9 @@
+{
+  "comandos": {
+    "lint": "",
+    "typecheck": "",
+    "test": "",
+    "audit": ""
+  },
+  "cobertura_minima": 80
+}

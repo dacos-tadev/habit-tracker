@@ -1,0 +1,14 @@
+# Sesiones del workflow
+.fase.json
+.workflow/cerrando
+.workflow/fase
+.workflow/cerrado/
+.workflow/verify/
+.claude/settings.local.json
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Lo propio del stack (dependencias, compilados, cobertura) se añade en DEFINE.
