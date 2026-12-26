@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Routing\UrlGenerator;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
 
@@ -19,6 +21,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::registerView('auth.register');
         Fortify::verifyEmailView('auth.verify-email');
         VerifyEmail::createUrlUsing($this->verificationUrl(...));
+        // Contadores aparte: con el de Fortify, pedir correos bloqueaba también la apertura del enlace.
+        RateLimiter::for('verification', fn (Request $request) => Limit::perMinute(6)
+            ->by($request->route()?->getName().'|'.$request->user()?->getAuthIdentifier()));
         // Fortify registra esta ruta siempre; ninguna pantalla la usa.
         Fortify::confirmPasswordView(fn () => abort(404));
     }

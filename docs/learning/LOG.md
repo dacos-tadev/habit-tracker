@@ -20,3 +20,9 @@ D: El primer sprint solo permite entrar desde el ordenador y el móvil, en lugar
 C: Linux asigna los grupos de un proceso cuando se abre la sesión, y los programas que nacen de él los heredan; añadir después al usuario a un grupo no cambia los que ya están en marcha.
 E: Docker respondía con un error de permisos aunque la integración con WSL ya estaba activa, porque tmux se había abierto antes; la lección es comparar los grupos de la sesión con los del usuario antes de cambiar la configuración.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-26 · build · Sprint 1
+D: El enlace de verificación se firma sobre una copia del generador de URL, en lugar de fijar el origen en toda la aplicación, para que el móvil conserve el suyo.
+C: Clonar un objeto en PHP copia sus referencias internas sin duplicarlas, así que la copia puede seguir usando piezas que pertenecen al original.
+E: El test con un Host falso pasaba aunque el origen fijo fallaba tras generar una ruta; la lección es probar también el estado previo que cambia el resultado.
+R: PREREQ DEVELOPMENT-TOOLS

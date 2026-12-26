@@ -147,4 +147,16 @@ class EmailVerificationTest extends TestCase
             ->assertSee('Too many emails');
         $this->assertCount(7, $this->sentLinks());
     }
+
+    public function test_asking_for_emails_does_not_block_the_link(): void
+    {
+        $user = $this->register();
+        for ($request = 1; $request <= 6; $request++) {
+            $this->post('/email/verification-notification');
+        }
+
+        $this->get($this->sentLinks()[6])->assertRedirect('/?verified=1');
+
+        $this->assertTrue($user->refresh()->hasVerifiedEmail());
+    }
 }

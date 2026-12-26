@@ -10,6 +10,7 @@ return [
     // Sin limitador con nombre, Fortify aplica el suyo: 5 fallos por minuto.
     'limiters' => [
         'login' => null,
+        'verification' => 'verification',
     ],
     'features' => [
         Features::registration(),
