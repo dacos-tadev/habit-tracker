@@ -2,11 +2,11 @@
 
 - **Fase:** VERIFY del Sprint 1 cerrado el 2026-12-26. Resultado: PASA (`docs/verify/sprint-1.md`).
 - **Hecho:** tickets 01, 02 y 03: registro, verificación del email, entrada y salida. Diego confirmó la prueba en su móvil.
-- **Siguiente paso:** antes del Sprint 2, Diego quiere una vuelta a BUILD del Sprint 1: `fase.ps1 build -Sprint 1`. Sin `build` se propondría REVIEW. Después, VERIFY otra vez.
+- **Siguiente paso:** antes del Sprint 2, Diego quiere una vuelta a BUILD del Sprint 1: `fase.ps1 build -Sprint 1`. Después, VERIFY otra vez.
 
 ## Pendiente para esa vuelta a BUILD
 
-Los tickets 01 a 03 están resueltos; solo queda esto:
+Solo queda esto:
 
 1. Recortar `config/`, en gran parte copia de la plantilla de Laravel, sin perder `serializable_classes` de `cache.php`.
 2. Si Mailpit no responde, el registro da un 500 y la cuenta queda creada.
