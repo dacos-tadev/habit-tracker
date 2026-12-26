@@ -122,7 +122,12 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 
 ## Comandos
 
-Estos comandos no funcionan todavía: hacen falta `.env`, `composer.json` y `package.json`, que se crean en el primer sprint.
+### Primera vez
+
+1. Copiar `.env.example` a `.env` y rellenar `DB_PASSWORD` y `APP_KEY` antes de arrancar MySQL.
+2. `docker compose run --rm app composer install`
+3. `docker compose run --rm app npm ci`
+4. `docker compose up -d` y `docker compose exec app php artisan migrate`
 
 ### Entorno
 
@@ -147,3 +152,7 @@ Son los comandos de `docs/checks.json`. Cada uno ejecuta un script de npm dentro
 | `docker compose run --rm app npm run audit` | `composer audit` | `npm audit` |
 
 La cobertura mínima del 80 % se aplica al código PHP.
+
+### Rendimiento
+
+`docker compose exec app npm run perf -- /ruta` hace 20 peticiones separadas 3 segundos contra `http://localhost` dentro de `app` e imprime la mediana y el p95 ([ADR 0010](./adr/0010-rendimiento-con-peticiones-espaciadas.md)). En Git Bash hay que anteponer `MSYS_NO_PATHCONV=1`, o la ruta se convierte en una de Windows.

@@ -17,7 +17,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 
 # Laravel solo publica la carpeta public/, y necesita su .htaccess.
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
-    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' \
+    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n# PCOV solo mide la cobertura de los tests: en las páginas se desactiva.\nphp_admin_value pcov.enabled 0\nphp_admin_flag display_errors off\n' \
         > /etc/apache2/conf-available/laravel.conf \
     && a2enconf laravel
 

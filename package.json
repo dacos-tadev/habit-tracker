@@ -1,0 +1,17 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "lint": "vendor/bin/pint --test && eslint .",
+        "typecheck": "vendor/bin/phpstan analyse --memory-limit=1G && tsc",
+        "test": "php artisan test --coverage --min=80 && node --test \"tests/js/**/*.test.js\"",
+        "audit": "composer audit && npm audit",
+        "perf": "node scripts/perf.js"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.1",
+        "typescript": "^7.1.2"
+    }
+}

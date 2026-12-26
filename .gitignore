@@ -18,3 +18,5 @@
 .phpunit.cache/
 /public/storage
 /storage/*.key
+.phpunit.result.cache
+/storage/pail
