@@ -50,6 +50,57 @@ class EmailVerificationTest extends TestCase
         return $links;
     }
 
+    private function breakTheMailServer(): void
+    {
+        // Un SMTP de verdad en un puerto donde no escucha nadie, como con Mailpit parado.
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+    }
+
+    public function test_registering_with_the_mail_server_down_explains_that_the_email_was_not_sent(): void
+    {
+        $this->breakTheMailServer();
+
+        $this->followingRedirects()->post('/register', [
+            'email' => 'diego@example.com',
+            'password' => 'correct-horse-battery',
+            'password_confirmation' => 'correct-horse-battery',
+            'timezone' => 'Europe/Madrid',
+        ])
+            ->assertOk()
+            ->assertSee('Your account is created, but we could not send the email')
+            ->assertSee('Send another email')
+            ->assertDontSee('We sent a link');
+
+        $this->assertAuthenticated();
+        // La explicación sigue ahí al recargar: el correo aún no ha salido.
+        $this->get('/email/verify')->assertSee('we could not send the email');
+    }
+
+    public function test_asking_again_with_the_mail_server_down_does_not_claim_it_was_sent(): void
+    {
+        $this->register();
+        $this->breakTheMailServer();
+        Mail::purge();
+
+        $this->followingRedirects()->from('/email/verify')
+            ->post('/email/verification-notification')
+            ->assertOk()
+            ->assertSee('we could not send the email')
+            ->assertDontSee('We sent you another email');
+    }
+
+    public function test_the_warning_goes_away_once_an_email_is_sent(): void
+    {
+        $this->breakTheMailServer();
+        $this->register();
+
+        config(['mail.default' => 'array']);
+        $this->followingRedirects()->from('/email/verify')
+            ->post('/email/verification-notification')
+            ->assertSee('We sent you another email')
+            ->assertDontSee('we could not send the email');
+    }
+
     public function test_an_unverified_user_cannot_open_today(): void
     {
         $this->register();

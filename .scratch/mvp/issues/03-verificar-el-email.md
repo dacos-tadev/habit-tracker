@@ -26,3 +26,8 @@
 - El enlace caduca a los 60 minutos. Se pueden pedir 6 correos por minuto.
 - Las pantallas se revisaron en Edge sin ventana a 500 px; el recorrido con teclado y la prueba en el móvil quedan para VERIFY.
 - El comando de tests tarda 29 segundos con MySQL arrancado.
+
+**2026-12-26.** Vuelta a BUILD:
+
+- Con el servidor de correo caído, el registro y el reenvío ya no dan un 500. La cuenta se crea y la pantalla de verificación avisa de que el correo no ha salido hasta que uno salga. El aviso vive en la sesión: si se cierra, la pantalla vuelve a decir que se envió un enlace.
+- La aplicación servida por Apache no podía escribir en `storage/logs/laravel.log`, que habían creado los tests como `root`, así que cualquier error que se intentara anotar acababa en un 500. El log se crea ahora escribible para todos y los tests no escriben en él. En este ordenador se cambió el permiso del fichero que ya existía; en otra copia antigua se cambia al volver a escribir como `root`, o con `docker compose exec app chmod 666 storage/logs/laravel.log`.
