@@ -34,13 +34,14 @@ En el MVP la usa solo Diego, a diario, y sirve además como proyecto de portfoli
 - Un hábito mensual toca una vez al mes, en cualquier día.
 - Un cambio de frecuencia vale desde hoy, o desde mañana si el hábito ya está marcado hoy. Los días anteriores se siguen evaluando con la frecuencia que tenían.
 - Cambiar los días de un hábito semanal conserva la racha.
-- Cambiar de semanal a mensual, o al revés, conserva el historial, pero pone a cero la racha actual y la mejor. Al pasar a mensual también se quitan las metas semanal y mensual. La aplicación avisa de estas consecuencias antes de confirmar.
+- Cambiar de semanal a mensual, o al revés, conserva el historial, pero pone a cero la racha actual y la mejor. Al pasar a mensual también se quitan las metas semanal y mensual, y la anual si es mayor que 12. La aplicación avisa de estas consecuencias antes de confirmar.
 
 ### Marcar un hábito
 
 - Un hábito está hecho o no hecho, sin cantidades.
 - Se puede marcar y desmarcar hoy y los 7 días anteriores.
 - No se pueden marcar fechas futuras ni días en los que el hábito no estaba programado.
+- Un hábito mensual cumplido hace más de 7 días aparece hecho y con el botón desactivado, porque ya no se puede desmarcar.
 
 ### Rachas
 
@@ -99,7 +100,7 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 
 | Contenedor | Uso | Acceso |
 |---|---|---|
-| `php:8.5-apache` | Aplicación, con las extensiones que pida Laravel y PCOV para medir la cobertura | Ordenador y wifi de casa |
+| `php:8.5-apache` | Aplicación, con las extensiones que pida Laravel, PCOV para medir la cobertura, Composer y Node 24 para las comprobaciones | Ordenador y wifi de casa |
 | `mysql:9.7` | Base de datos (versión LTS) | Solo el ordenador (`127.0.0.1`) |
 | Mailpit | Captura de los correos | Solo el ordenador (`127.0.0.1`) |
 
@@ -121,7 +122,7 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 
 ## Comandos
 
-Estos comandos no funcionan todavía: hacen falta los contenedores, `composer.json` y `package.json`, que se crean en la fase BUILD.
+Estos comandos no funcionan todavía: hacen falta `.env`, `composer.json` y `package.json`, que se crean en el primer sprint.
 
 ### Entorno
 
@@ -136,13 +137,13 @@ El servicio de la aplicación se llama `app` en `docker compose`.
 
 ### Comprobaciones
 
-Son los comandos de `docs/checks.json`. Cada uno es un script de npm que revisa el PHP dentro de Docker y el JavaScript en el ordenador, por lo que los contenedores deben estar arrancados.
+Son los comandos de `docs/checks.json`. Cada uno ejecuta un script de npm dentro de un contenedor `app` temporal, que revisa el PHP y el JavaScript. No hace falta tener Node ni PHP en el ordenador. Si MySQL no está arrancado, Docker lo arranca antes.
 
 | Comando | PHP | JavaScript |
 |---|---|---|
-| `npm run lint` | `pint --test` | `eslint` |
-| `npm run typecheck` | `phpstan analyse` | `tsc --noEmit` |
-| `npm run test` | `php artisan test --coverage --min=80` | `node --test` |
-| `npm run audit` | `composer audit` | `npm audit` |
+| `docker compose run --rm app npm run lint` | `pint --test` | `eslint` |
+| `docker compose run --rm app npm run typecheck` | `phpstan analyse` | `tsc --noEmit` |
+| `docker compose run --rm app npm run test` | `php artisan test --coverage --min=80` | `node --test` |
+| `docker compose run --rm app npm run audit` | `composer audit` | `npm audit` |
 
 La cobertura mínima del 80 % se aplica al código PHP.

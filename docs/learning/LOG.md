@@ -14,3 +14,9 @@ D: Usamos Laravel con Fortify y Socialite en lugar de PHP sin framework, porque 
 C: En OAuth, el proveedor devuelve al usuario a una URL registrada de antemano; Google exige HTTPS y rechaza las IP, salvo en localhost.
 E: Git firmaba los commits con el Gmail personal y el repositorio iba a ser público; la lección es revisar la autoría antes de la primera subida.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-26 · plan · Plan del MVP
+D: El primer sprint solo permite entrar desde el ordenador y el móvil, en lugar de marcar ya hábitos, porque así se mide pronto si el código en el disco de Windows responde a tiempo.
+C: Linux asigna los grupos de un proceso cuando se abre la sesión, y los programas que nacen de él los heredan; añadir después al usuario a un grupo no cambia los que ya están en marcha.
+E: Docker respondía con un error de permisos aunque la integración con WSL ya estaba activa, porque tmux se había abierto antes; la lección es comparar los grupos de la sesión con los del usuario antes de cambiar la configuración.
+R: PREREQ DEVELOPMENT-TOOLS

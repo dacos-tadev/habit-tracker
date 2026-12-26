@@ -1,23 +1,24 @@
 # Estado del proyecto
 
-- **Fase:** DEFINE terminada el 2026-12-26. Todavía no hay sprints, código ni dependencias instaladas.
-- **Hecho:** `docs/PROJECT.md` (objetivo, MVP, OutOfScope, stack y comandos), seis ADR en `docs/adr/`, `GLOSSARY.md` y los comandos de comprobación. Diego ha confirmado el OutOfScope.
-- **Siguiente paso:** abrir la fase PLAN y escribir `docs/SPRINTS.md`, con líneas `aceptacion:` y `perf:` en cada sprint, a partir del MVP de `docs/PROJECT.md`.
+- **Fase:** PLAN terminada el 2026-12-26. Todavía no hay código de la aplicación ni dependencias instaladas.
+- **Hecho:** `docs/SPEC.md`, siete sprints en `docs/SPRINTS.md`, 23 tickets en `.scratch/mvp/issues/`, ADR 0007 a 0013, `CLAUDE.md`, `Dockerfile` y `compose.yaml`. Diego ha aprobado el plan. La imagen se construye y los tres servicios arrancan.
+- **Siguiente paso:** abrir BUILD con el Sprint 1 y empezar por el ticket 01, que instala Laravel y deja funcionando los cuatro comandos de comprobación.
 
 ## Decisiones vivas
 
-- Laravel 13 con Fortify y Socialite, sin kit de inicio. Pantallas en Blade, con CSS y JavaScript sin compilar.
-- La aplicación corre solo en local con Docker. La entrada con Google solo funciona en `localhost`; en el móvil se usa contraseña.
-- Las frecuencias se guardan con su historial, y las rachas y metas se calculan al consultarlas.
-- Cada marca guarda la fecha local del usuario, sin hora.
+- Si algo se contradice, manda `docs/PROJECT.md`. Los ADR explican cada decisión; `docs/plan/` es solo el debate previo.
+- PHP, Composer y Node se ejecutan siempre en el contenedor `app`.
+- Un hábito archivado es de solo lectura, no se marcan días anteriores a su creación y archivar pone a cero la racha actual.
 - Cualquier herramienta que no esté en `docs/PROJECT.md` necesita la aprobación de Diego antes de instalarse.
-- El repositorio de GitHub es público. Los commits usan el email noreply de GitHub, configurado solo en este proyecto.
+- El repositorio de GitHub es público. Los commits usan el email noreply, configurado solo en este proyecto.
 
 ## Avisos para BUILD
 
-- El primer sprint debe crear los contenedores, `composer.json` y `package.json` con los scripts `lint`, `typecheck`, `test` y `audit`. Hasta entonces las comprobaciones fallan.
-- La cobertura mínima del 80 % se exige también dentro de `npm run test`, y solo para PHP.
-- Diego tiene que crear las credenciales de Google en Google Cloud y guardarlas en `.env`.
+- Los cuatro comandos de comprobación fallan hasta que el ticket 01 cree `composer.json`, `package.json` y `.env`.
+- MySQL crea la base y el usuario de los tests solo la primera vez, con la contraseña que tenga `.env` en ese momento.
+- Si Docker responde `permission denied`, queda abierta una sesión antigua de tmux: hay que cerrarla y abrir otra.
+- El acceso desde el móvil y la velocidad en `/mnt/c` están sin probar. Si una pantalla pasa de 800 ms, Diego decide si se mueve el repositorio.
+- Diego tiene que crear las credenciales de Google antes del ticket 23.
 
 ## Bloqueos
 

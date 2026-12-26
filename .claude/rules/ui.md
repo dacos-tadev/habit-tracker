@@ -1,6 +1,6 @@
 ---
 paths:
-  - "**/*.{tsx,jsx,vue,svelte,css,html}"
+  - "**/*.{tsx,jsx,vue,svelte,css,html,blade.php}"
 ---
 
 # Interfaz

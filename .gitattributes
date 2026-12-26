@@ -1,2 +1,4 @@
+# Todo el código se ejecuta en Linux: con CRLF fallan los scripts y el lint.
+* text=auto eol=lf
 # Los hooks de git son scripts de sh: con CRLF no se ejecutan.
 .githooks/* text eol=lf

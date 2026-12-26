@@ -1,0 +1,48 @@
+# Las variables ${...} se leen de .env, el mismo fichero que usa Laravel.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    # Abierto a la wifi de casa para entrar desde el móvil.
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      # Fuera de /mnt/c, porque leer miles de ficheros pequeños desde Windows es lento.
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:9.7
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?falta DB_DATABASE en .env}
+      MYSQL_USER: ${DB_USERNAME:?falta DB_USERNAME en .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?falta DB_PASSWORD en .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      # 3307 en el ordenador, porque el 3306 es el puerto habitual de otros MySQL, como el de XAMPP.
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql:/var/lib/mysql
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Por TCP: el servidor temporal de la primera instalación solo escucha en el socket.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  vendor:
+  node_modules:
+  mysql:
