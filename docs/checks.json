@@ -1,9 +1,9 @@
 {
   "comandos": {
-    "lint": "",
-    "typecheck": "",
-    "test": "",
-    "audit": ""
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm run test",
+    "audit": "npm run audit"
   },
   "cobertura_minima": 80
 }

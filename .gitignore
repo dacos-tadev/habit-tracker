@@ -12,3 +12,9 @@
 !.env.example
 
 # Lo propio del stack (dependencias, compilados, cobertura) se añade en DEFINE.
+/vendor/
+/node_modules/
+/coverage/
+.phpunit.cache/
+/public/storage
+/storage/*.key
