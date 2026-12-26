@@ -60,27 +60,20 @@ class EmailVerificationTest extends TestCase
     {
         $this->breakTheMailServer();
 
-        $this->followingRedirects()->post('/register', [
-            'email' => 'diego@example.com',
-            'password' => 'correct-horse-battery',
-            'password_confirmation' => 'correct-horse-battery',
-            'timezone' => 'Europe/Madrid',
-        ])
-            ->assertOk()
+        $this->register();
+
+        $this->assertAuthenticated();
+        $this->get('/')->assertRedirect('/email/verify');
+        $this->get('/email/verify')->assertOk()
             ->assertSee('Your account is created, but we could not send the email')
             ->assertSee('Send another email')
             ->assertDontSee('We sent a link');
-
-        $this->assertAuthenticated();
-        // La explicación sigue ahí al recargar: el correo aún no ha salido.
-        $this->get('/email/verify')->assertSee('we could not send the email');
     }
 
     public function test_asking_again_with_the_mail_server_down_does_not_claim_it_was_sent(): void
     {
         $this->register();
         $this->breakTheMailServer();
-        Mail::purge();
 
         $this->followingRedirects()->from('/email/verify')
             ->post('/email/verification-notification')
