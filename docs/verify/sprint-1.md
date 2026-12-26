@@ -240,6 +240,8 @@ Resultado: PASA
 
 ## Anexo: comandos para repetir las pruebas
 
+Los guiones de este anexo son una versión resumida de los ejecutados y no se han vuelto a lanzar tal como quedan escritos. Las salidas citadas en los criterios vienen de los guiones originales.
+
 Los criterios 1, 9 y 10 muestran arriba su comando completo, y el 8 no tiene comando. Todo se ejecuta desde Git Bash con `export MSYS_NO_PATHCONV=1`.
 
 Servidores temporales (se paran con `docker stop`; el `-c` está en los pasos del hallazgo):

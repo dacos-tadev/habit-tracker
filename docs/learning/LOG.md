@@ -38,3 +38,9 @@ D: Recortamos config/ a lo que cambia respecto a Laravel, en lugar de conservar 
 C: Un fichero lo puede escribir su dueño o quien tenga permiso; si root crea el log, Apache no puede añadir nada.
 E: Los tests del correo caído pasaban y el servidor real daba 500; la lección es probar con el usuario que ejecuta la aplicación.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-26 · verify · Sprint 1, segunda pasada
+D: Comparamos la configuración efectiva antes y después de recortar config/, en lugar de leer solo el diff, porque el framework añade valores propios.
+C: Un dato guardado en la sesión desaparece al salir, así que no sirve para recordar algo que pertenece a la cuenta.
+E: Con el correo caído, al volver a entrar la pantalla afirma haber enviado el enlace; la lección es probar también salir y volver.
+R: PREREQ DEVELOPMENT-TOOLS

@@ -1,14 +1,12 @@
 # Estado del proyecto
 
-- **Fase:** segunda vuelta de BUILD del Sprint 1 cerrada el 2026-12-26.
-- **Hecho:** tickets 01, 02 y 03 y los cuatro pendientes tras el primer VERIFY. `docs/verify/sprint-1.md` es anterior a estos cambios.
-- **Siguiente paso:** VERIFY del Sprint 1 otra vez. Después, BUILD del Sprint 2.
+- **Fase:** VERIFY del Sprint 1 cerrado el 2026-12-26, sobre `ba348b0`: pasa los diez criterios.
+- **Hecho:** Sprint 1 (tickets 01, 02 y 03). Informe en `docs/verify/sprint-1.md`.
+- **Siguiente paso:** BUILD del Sprint 2, tickets 04 a 08 de `.scratch/mvp/issues/`, empezando por el 04.
 
-## Qué mirar en VERIFY
+## Pendiente de que decida Diego
 
-- `config/` recortado: sesión, cookie y remitente del correo.
-- Registro y reenvío con el correo caído, probados con Apache.
-- El p95 de la entrada no se ha vuelto a medir, ni se ha probado en el móvil.
+- Con el correo caído, al salir y volver a entrar la pantalla dice «We sent a link», aunque no se envió nada. Ticket propuesto en el informe; puede ir con el 21.
 
 ## Anotado para más adelante
 
@@ -31,6 +29,7 @@
 - Tests como `root`, Apache como `www-data`: un fallo solo web puede ser de permisos.
 - Fortify solo tiene activos el registro y la verificación. Para el ticket 23, Diego crea antes las credenciales de Google.
 - La aplicación ve todos los dispositivos como `172.18.0.1`. Si la entrada supera un p95 de 800 ms, Diego decide si se mueve el repositorio.
+- En VERIFY, el hook toma las flechas escritas en un comando por redirecciones.
 
 ## Bloqueos
 
