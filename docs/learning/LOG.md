@@ -32,3 +32,9 @@ D: Probamos la negativa de migrate:fresh contra un MySQL desechable llamado habi
 C: La firma de un enlace de Laravel incluye el origen, así que el mismo enlace abierto por otra dirección o por otro puerto deja de ser válido.
 E: Con Mailpit caído el registro muestra un error 500 y deja la cuenta creada; la lección es probar también los fallos de los servicios externos.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-26 · build · Sprint 1, segunda vuelta
+D: Recortamos config/ a lo que cambia respecto a Laravel, en lugar de conservar las copias completas, porque el framework las mezcla solo.
+C: Un fichero lo puede escribir su dueño o quien tenga permiso; si root crea el log, Apache no puede añadir nada.
+E: Los tests del correo caído pasaban y el servidor real daba 500; la lección es probar con el usuario que ejecuta la aplicación.
+R: PREREQ DEVELOPMENT-TOOLS
