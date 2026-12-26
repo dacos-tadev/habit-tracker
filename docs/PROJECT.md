@@ -139,6 +139,8 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 
 Docker construye la imagen de `app` la primera vez y después la reutiliza. Si el `Dockerfile` ha cambiado desde entonces, hay que reconstruirla con `docker compose build app` y volver a arrancar con `docker compose up -d`. Con una imagen anterior al Sprint 1, a la que le falta el módulo `headers` de Apache, todas las páginas fallan.
 
+Reconstruir la imagen no actualiza las dependencias ni la base de datos, que viven en volúmenes. Cuando llega código nuevo hay que ejecutar también `docker compose run --rm app composer install`, `docker compose run --rm app npm ci` y, después de hacer una copia de la base de datos, `docker compose exec app php artisan migrate`.
+
 ### Entorno
 
 | Comando | Qué hace |
