@@ -9,7 +9,6 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
-        commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -26,8 +25,4 @@ return Application::configure(basePath: dirname(__DIR__))
                 return back()->withErrors(['resend' => 'Too many emails. Wait a minute and try again.']);
             }
         });
-
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
     })->create();

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -74,6 +75,17 @@ class EmailVerificationTest extends TestCase
 
         [$link] = $this->sentLinks();
 
+        $this->assertStringStartsWith('http://localhost:8000/email/verify/', $link);
+    }
+
+    public function test_the_link_uses_the_app_url_even_if_a_route_was_already_generated(): void
+    {
+        url()->setRequest(Request::create('http://evil.example'));
+        $this->assertStringStartsWith('http://evil.example', route('login'));
+
+        User::factory()->unverified()->create()->sendEmailVerificationNotification();
+
+        [$link] = $this->sentLinks();
         $this->assertStringStartsWith('http://localhost:8000/email/verify/', $link);
     }
 

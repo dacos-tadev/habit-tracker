@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Http\Request;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
@@ -28,8 +29,9 @@ class FortifyServiceProvider extends ServiceProvider
     private function verificationUrl(User $user): string
     {
         // Sobre una copia: las páginas que se sirven al móvil conservan su propio origen.
+        // setRequest, y no useOrigin: la copia comparte el generador de rutas del original hasta que se reinicia.
         $url = clone $this->app->make(UrlGenerator::class);
-        $url->useOrigin(config('app.url'));
+        $url->setRequest(Request::create(config('app.url')));
 
         return $url->temporarySignedRoute('verification.verify', now()->addMinutes(60), [
             'id' => $user->getKey(),
