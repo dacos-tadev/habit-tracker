@@ -1,6 +1,6 @@
 # Revisión del Sprint 3
 
-Rango revisado: `fase-verify.4..HEAD` (tickets 26, 27, 28, 09, 10, 29, 11 y 12). Se pasaron `deslop`, que quitó un contador de consultas duplicado en `HabitTest`, `thermo-nuclear-code-quality-review` y `/code-review high` sobre `fase-verify.4..1e54779`. Las correcciones de esta última revisión están en `0d2b5ef` y no se han vuelto a revisar; las cuatro comprobaciones, `tests/scripts/db-restore.sh` y `tests/browser/long-name.sh` pasan sobre ese commit.
+Rango revisado: `fase-verify.4..HEAD` (tickets 26, 27, 28, 09, 10, 29, 11 y 12). Se pasaron `deslop`, cuyo único cambio (quitar un contador de consultas duplicado en `HabitTest`) se deshizo porque dejaba ese fichero con una aserción menos, `thermo-nuclear-code-quality-review` y `/code-review high` sobre `fase-verify.4..1e54779`. Las correcciones de esta última revisión están en `0d2b5ef` y no se han vuelto a revisar; las cuatro comprobaciones, `tests/scripts/db-restore.sh` y `tests/browser/long-name.sh` pasan sobre ese commit.
 
 | Severidad | Fichero y línea | Hallazgo | Qué se hizo |
 |---|---|---|---|
