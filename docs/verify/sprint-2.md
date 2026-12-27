@@ -1,16 +1,16 @@
 # Verificación del sprint 2
 
-- **Commit verificado:** `a12290054e0f8d6240f29868e5681b7df251622d`
+- **Commit verificado:** `081049b7124d85dee642921b2afb7a1c32442ba2`
 - **Fecha:** 2026-12-27
-- **Ciclo:** primero de este sprint. No existe `docs/verify/sprint-2-nocturno.md`, así que no había criterios pendientes por los que empezar. Se han comprobado todos.
+- **Ciclo:** segundo de este sprint. El informe del primero, sobre `a122900`, falló por el criterio 1 y sigue en el historial de Git (commit `d5b1a73`). No existe `docs/verify/sprint-2-nocturno.md`, así que se empezó por el criterio que falló en el primero y después se comprobaron todos.
 
 ## Resumen
 
-Falla un criterio, el primero, por un caso límite: con un nombre válido y largo sin espacios, el botón de marcar queda fuera de la pantalla. Los demás criterios cumplen. El p95 de Today cumple con muy poco margen (779 a 799 ms sobre un límite de 800).
+Todos los criterios cumplen. El fallo del primer ciclo, el botón de marcar fuera de la pantalla con un nombre largo sin espacios, ya no se reproduce en la aplicación. Quedan dos observaciones para Diego, que no rompen ningún criterio y están al final.
 
 ## Cómo se ha probado
 
-Las cuatro comprobaciones se ejecutaron tal como las define el proyecto. Para las pruebas en vivo se levantó un servidor temporal (`verify-s2`) contra `habit_tracker_test` con su usuario, publicado en `127.0.0.1:8001` y en `192.168.0.18:8002` (la IP de la wifi). Antes de escribir nada se comprobó que Apache usaba esa base. La interfaz se probó con `agent-browser` a 390×844. Los códigos de salida de las pruebas de navegador solo indican que las órdenes se ejecutaron: el veredicto sale de los valores que muestran las salidas.
+Las cuatro comprobaciones se ejecutaron tal como las define el proyecto. El rendimiento se midió antes de levantar ningún servidor de prueba. Para las pruebas en vivo se levantó un servidor temporal (`verify-s2`) contra `habit_tracker_test` con su usuario, publicado en `127.0.0.1:8001` y en `192.168.0.18:8002` (la IP de la wifi). Antes de crear cuentas se comprobó que usaba esa base, y el primer inicio de sesión, con una cuenta que solo existía allí, lo confirmó en Apache. La interfaz se probó con `agent-browser`. Los códigos de salida de las órdenes de navegador solo indican que se ejecutaron: el veredicto sale de los valores que muestran las salidas.
 
 ## Criterios
 
@@ -18,18 +18,19 @@ Las cuatro comprobaciones se ejecutaron tal como las define el proyecto. Para la
 
 > Los cuatro comandos de comprobación de `PROJECT.md` terminan con código 0.
 
-**Comandos:** `docker compose run --rm app npm run lint`, y lo mismo con `typecheck`, `test` y `audit`.
+**Comandos:** `docker compose run --rm app npm run lint`, y lo mismo con `typecheck`, `test` y `audit`. Además, `sh tests/browser/long-name.sh`.
 
-**Exit code:** 0 en los cuatro.
+**Exit code:** 0 en los cinco.
 
 ```
-lint:      PASS ... 41 files
+lint:      PASS ... 42 files
 typecheck: [OK] No errors
 audit:     No security vulnerability advisories found. / found 0 vulnerabilities
 test:      Tests: 88 passed (254 assertions) / Total: 100.0 % / node: pass 21, fail 0
+long-name: seis medidas OK
 ```
 
-El `lint` se repitió al final, con el script de prueba ya en `docs/verify/`, y terminó con 0.
+Al final se repitieron `test` y `lint`, también con exit code 0.
 
 **Veredicto: CUMPLE.**
 
@@ -37,59 +38,41 @@ El `lint` se repitió al final, con el script de prueba ya en `docs/verify/`, y 
 
 > Con el botón "+" y solo un nombre se crea un hábito que aparece en Today sin marcar y con racha 0.
 
-**Comando:** `agent-browser` contra `http://127.0.0.1:8001`: botón "New habit", campo "Name", botón "Add habit" y lectura de las tarjetas.
+**Comando:** `agent-browser` contra `http://127.0.0.1:8001`: botón "+", campo "Name", botón "Add habit" y lectura de las tarjetas. Para el caso límite se crearon hábitos con 100 letras W seguidas (por la interfaz), y con una dirección web, 28 letras seguidas, 100 letras ñ, emojis y una frase larga, y se midieron las posiciones de nombre, racha y botón.
 
 **Exit code:** 0.
 
 ```
 [["Read","false","Streak 0 · Best 0"]]
-nombre en blanco:        The name field is required.
-101 caracteres:          422 The name field must not be greater than 100 characters.
-100 caracteres (ñ):      len 100, pressed false, Streak 0 · Best 0
-                         ancho de pantalla 390, ancho de la página 1209
+7 tarjetas a 320, 390 y 1280 px (letra 16), a 320 px (letra 24 y 32) y a 390 px (letra 32):
+  scrollWidth igual al ancho de la pantalla, fuera=[] y botones redondos
+control, anulando en la página la regla del ticket 24: scrollWidth=1865, botones fuera=3
+nombre en blanco:   The name field is required. (el diálogo sigue abierto, no se crea)
+101 caracteres:     422 The name field must not be greater than 100 characters.
 ```
 
-El caso principal y el de error funcionan. Falla el caso límite: con 100 caracteres sin espacios, que la aplicación admite, la tarjeta se ensancha y el botón de marcar queda entre x=1145 y x=1193 en una pantalla de 390 px. En escritorio, a 1280 px, también queda fuera (x=1529). La captura está en `docs/verify/sprint-2-nombre-largo.png`.
+El control demuestra que la medida detecta el fallo del primer ciclo si falta la corrección. La captura está en `docs/verify/sprint-2-ciclo2-nombres.png`. También se leyó `tests/browser/long-name.sh`: mide el desbordamiento de la página y la posición del nombre, la racha y los botones, sobre la plantilla y el CSS reales con un solo hábito.
 
-No hace falta llegar a 100 caracteres:
-
-```
-a 390 px: 24 sin espacios cabe; 28 desborda (botón termina en x=409); 40, en x=540
-a 320 px: 20 ya desborda (x=322)
-una dirección web de 39 caracteres desborda en los dos anchos
-100 caracteres con espacios: no desborda
-```
-
-`docs/PROJECT.md` pide que cada tarjeta tenga siempre visible el botón para marcar, y ese documento manda si algo se contradice. Ningún test cubre este caso. La frase literal del criterio se cumple con un nombre corto; el veredicto de fallo es un juicio de esta verificación sobre el caso límite, y Diego puede decidir que un nombre así queda fuera del criterio.
-
-**Pasos para reproducir:**
-
-1. Entrar en la aplicación desde el móvil o con la ventana a 390 px.
-2. Pulsar "+", escribir 40 caracteres sin espacios y pulsar "Add habit".
-3. En Today, el botón de marcar no se ve sin desplazar la página en horizontal.
-
-**Ticket propuesto para BUILD:** «Un nombre largo sin espacios no puede sacar el botón de marcar de la pantalla». Aceptación: con un nombre de 100 caracteres sin espacios, a 320, 390 y 1280 px, no hay desplazamiento horizontal y el botón y las rachas se ven; la comprobación queda repetible.
-
-**Veredicto: FALLA.**
+**Veredicto: CUMPLE.**
 
 ### 2. Marcar y desmarcar
 
 > Un toque marca el hábito y sube la racha sin recargar la página; otro lo desmarca y la baja.
 
-**Comando:** `agent-browser click` sobre el botón, con una variable puesta en `window` para detectar recargas.
+**Comando:** `agent-browser click` sobre el botón de un hábito con cinco días hechos, con una variable puesta en `window` para detectar recargas.
 
 **Exit code:** 0.
 
 ```
-antes:           marker sin-recarga, pressed false, Streak 0 · Best 0
-tras toque 1:    marker sin-recarga, pressed true,  Streak 1 · Best 1
-tras toque 2:    marker sin-recarga, pressed false, Streak 0 · Best 0
-doble toque:     pressed true, Streak 1 · Best 1 (la segunda pulsación no deshace la marca)
-tras recargar:   pressed true, Streak 1 · Best 1
-teclado (Space): pressed false, Streak 0 · Best 0
+antes:        marca sin-recarga, pressed false, Streak 5 · Best 5
+toque 1:      marca sin-recarga, pressed true,  Streak 6 · Best 6
+toque 2:      marca sin-recarga, pressed false, Streak 5 · Best 5
+doble toque:  pressed true, Streak 6 · Best 6 (la segunda pulsación no deshace la marca)
+teclado:      pressed false, Streak 5 · Best 5
+tras marcar y recargar: pressed true, Streak 6 · Best 6
 ```
 
-**Caso de error:** marcar ayer o mañana por HTTP responde 422 y no cambia nada. **Caso límite:** el doble toque y el teclado, arriba. El test `tests/js/completion.test.js` mide el doble toque y el cambio inmediato del botón.
+**Caso de error:** enviar a mano ayer, mañana o el 30 de febrero responde 422 con PUT y con DELETE, y un texto en lugar de la fecha responde 404. **Caso límite:** el doble toque y el teclado.
 
 **Veredicto: CUMPLE.**
 
@@ -97,7 +80,7 @@ teclado (Space): pressed false, Streak 0 · Best 0
 
 > Si el servidor falla al marcar, el botón vuelve a su estado y aparece un mensaje.
 
-**Comando:** en la base de tests se renombró la tabla `completions` para provocar un 500 real, se pulsó el botón y se restauró la tabla. Además, `agent-browser set offline on`.
+**Comando:** en la base de tests se renombró la tabla `completions` para provocar un 500 real, se pulsó el botón y se restauró el nombre. Después, `agent-browser set offline on`, y un bloqueo de la fila del hábito durante 16 segundos para superar el límite de 10 segundos de la petición.
 
 **Exit code:** 0.
 
@@ -105,10 +88,11 @@ teclado (Space): pressed false, Streak 0 · Best 0
 500 al marcar:    pressed false, Streak 0 · Best 0, "Could not save. Check your connection and try again."
 reintento:        pressed true,  Streak 1 · Best 1, sin mensaje
 500 al desmarcar: pressed true,  Streak 1 · Best 1, mismo mensaje
-sin red:          pressed true,  mismo mensaje, la marca sigue guardada
+sin red:          pressed true,  mismo mensaje, y tras recargar la marca sigue
+servidor lento:   a los 11,5 s pressed false y mismo mensaje; tras recargar, pressed true (observación 1)
 ```
 
-El mensaje se ve (`display: block`) y no tapa el botón: el aviso empieza en y=192 y el botón ocupa de 112 a 160. El 422 se muestra con el texto del servidor, cubierto por `tests/js/request.test.js`.
+El mensaje se ve y no tapa el botón: el botón ocupa de 112 a 160 y el aviso empieza en 192. La captura está en `docs/verify/sprint-2-ciclo2-fallo.png`.
 
 **Veredicto: CUMPLE.**
 
@@ -116,21 +100,20 @@ El mensaje se ve (`display: block`) y no tapa el botón: el aviso empieza en y=1
 
 > Con 5 días seguidos hechos y hoy pendiente, la racha actual es 5. Al día siguiente sin marcar es 0, y la mejor sigue en 5.
 
-**Comando:** dos hábitos reales en la base de tests (uno hecho hasta ayer y otro hasta anteayer) leídos en Today, y el controlador de Today ejecutado con el reloj simulado en `tinker`.
+**Comandos:** hábitos reales en la base de tests leídos en Today; el controlador de Today con el reloj simulado; `php artisan test --filter='current_and_the_best_streak|StreaksTest'`; y una pestaña abierta antes de una medianoche real en `Asia/Karachi`.
 
 **Exit code:** 0.
 
 ```
-Hasta ayer      / Streak 5 · Best 5
-Hasta anteayer  / Streak 0 · Best 5
-marcar el primero: Streak 6 · Best 6
-2026-03-06 00:00 Madrid: actual=5 mejor=5
-2026-03-06 23:59 Madrid: actual=5 mejor=5
-2026-03-07 00:00 Madrid: actual=0 mejor=5
-2026-03-20 13:00 Madrid: actual=0 mejor=5
+hasta ayer:      Streak 5 · Best 5
+hasta anteayer:  Streak 0 · Best 5
+2026-12-27 23:59 Madrid: actual=5 mejor=5
+2026-12-28 00:00 Madrid: actual=0 mejor=5
+test: 16 passed (17 assertions)
+medianoche real: antes Streak 5 · Best 5, después Streak 0 · Best 5
 ```
 
-**Caso de error:** intentar rellenar ayer responde 422 «This day can no longer be marked», así que la racha no se puede recuperar por esa vía. **Caso límite:** la medianoche de Madrid, arriba; los tests de `StreaksTest` cubren además el cambio de mes y de año, el 29 de febrero y los cambios de hora.
+**Caso de error:** rellenar ayer a mano responde 422, así que la racha no se recupera por esa vía. **Caso límite:** la medianoche real; los tests de `StreaksTest` cubren además cambio de mes y de año, 29 de febrero y cambios de hora.
 
 **Veredicto: CUMPLE.**
 
@@ -138,18 +121,17 @@ marcar el primero: Streak 6 · Best 6
 
 > Marcar un hábito de otro usuario responde 404 y no guarda nada.
 
-**Comando:** con la sesión y el token CSRF válidos de `verify-b`, peticiones contra el hábito 69 de `verify-a`, contando las marcas antes y después.
+**Comando:** con la sesión y el token CSRF válidos de una segunda cuenta, peticiones contra un hábito de la primera, contando las marcas antes y después.
 
 **Exit code:** 0.
 
 ```
-PUT /habits/69/completions/2026-12-27     404    marcas del hábito 69: 0
-DELETE /habits/69/completions/2026-12-27  404    marcas del hábito 69: 1 (la que ya tenía)
-PUT /habits/999999/...                    404
-PUT /habits/abc/...                       404
+DELETE ajeno 404, PUT ajeno 404     marcas del hábito: 1 antes y 1 después
+PUT ajeno sobre el hábito sin marcas: 404, marcas 0
+PUT 999999, abc, -1 y 99999999999999999999: 404
 ```
 
-El hábito ajeno tampoco aparece en el Today de `verify-b`.
+El hábito ajeno tampoco aparece en el Today de la segunda cuenta.
 
 **Veredicto: CUMPLE.**
 
@@ -162,12 +144,12 @@ El hábito ajeno tampoco aparece en el Today de `verify-b`.
 **Exit code:** 0.
 
 ```
-interfaz, marcar:    antes=5, tras marcar=6, Streak 1
-interfaz, desmarcar: tras desmarcar=5, Streak 0
-misma sesión sin token:      PUT 419 | DELETE 419
-token falso:                 PUT 419
-POST /habits sin _token:     419 (habitos creados=0)
-aplicación real sin token:   PUT 419 | DELETE 419
+interfaz: marcar Streak 1, desmarcar Streak 0, crear un hábito funciona
+misma sesión sin token:     PUT 419 | DELETE 419 | token falso 419 | POST /habits 419
+marcas=0, hábitos creados sin token=0
+aplicación real sin token:  PUT 419 | DELETE 419
+con Sec-Fetch-Site cross-site o none, o con un Origin ajeno: 419
+con Sec-Fetch-Site same-origin escrita a mano: 401 (observación 2)
 ```
 
 La consola del navegador no mostró errores.
@@ -178,19 +160,18 @@ La consola del navegador no mostró errores.
 
 > Una pestaña abierta el día anterior se recarga una sola vez al volver a ella y muestra el día de hoy.
 
-**Comando:** dos pestañas reales en `agent-browser`, que disparan `visibilitychange` al cambiar entre ellas. El paso del día se simuló: la página se abrió con la cuenta en `Pacific/Pago_Pago` (día 27), después la cuenta pasó a `Pacific/Kiritimati` (día 28) y el reloj de la página se adelantó 24 horas. Las recargas se contaron en las líneas `GET /` del log de Apache.
+**Comandos:** dos pestañas reales en `agent-browser`, que disparan `visibilitychange` al cambiar entre ellas, contando las líneas `GET /` del registro de Apache. Se probó de dos formas: con una medianoche real (cuenta en `Asia/Karachi`, pestaña abierta a las 18:32 UTC y recuperada a las 19:01 UTC, sin tocar ningún reloj) y con el paso del día simulado por la IP de la wifi.
 
 **Exit code:** 0.
 
 ```
-volver el mismo día:     today 2026-12-27, marca de la pestaña intacta, GET / = 13 (sin recarga)
-volver al día siguiente: today 2026-12-28, nav "reload", GET / = 14 (una recarga)
-volver otra vez:         GET / = 14
+medianoche real, al volver:       today 2026-12-28, nav "reload", GET / de 22 a 23
+medianoche real, volver otra vez: GET / = 23
+simulado, volver el mismo día:    sin recarga, GET / = 16
+simulado, volver al día siguiente: today 2026-12-28, GET / = 17; volver otra vez, 17
 ```
 
-**Caso límite:** con un reloj siempre adelantado (`--init-script docs/verify/sprint-2-reloj-adelantado.js`), cada carga produce una sola recarga y se detiene (de 14 a 16 y de 16 a 18, estable tras 4 y 5 segundos). **Caso de error:** con las sesiones borradas, volver a la pestaña vieja lleva a `/login`. `tests/js/day.test.js` comprueba lo mismo con un DOM simulado.
-
-No se ha esperado a una medianoche real ni se ha probado en el móvil la recuperación de una pestaña descartada por el navegador.
+**Caso límite:** con un reloj siempre adelantado, entrar produce la carga y una sola recarga (de 17 a 19, igual cuatro segundos después). **Caso de error:** con la sesión borrada, volver a la pestaña vieja lleva a `/login`. No se ha probado en el móvil la recuperación de una pestaña descartada por el navegador.
 
 **Veredicto: CUMPLE.**
 
@@ -198,18 +179,18 @@ No se ha esperado a una medianoche real ni se ha probado en el móvil la recuper
 
 > El comando de datos de ejemplo crea el usuario de demostración, no duplica nada al repetirlo y se niega a funcionar fuera del entorno local.
 
-**Comando:** `php artisan db:seed --force` en `verify-s2`, con las contraseñas pasadas por `docker exec -e`, contando usuarios, hábitos y marcas.
+**Comando:** `php artisan db:seed --force` en `verify-s2`, con contraseñas de prueba, contando filas y comparando un resumen del contenido.
 
 **Exit code:** 1 fuera de local y sin contraseña (esperado); 0 las dos veces en local.
 
 ```
-production, testing, staging: "The demo data is only for the local environment."  u=3 h=4 c=17 (sin cambios)
-sin PERF_PASSWORD:            "Set PERF_PASSWORD in .env before seeding."         u=3 h=4 c=17
-primera vez:                  demo@example.com created. perf@example.com created. u=5 h=29 c=19121
-segunda vez:                  already exists: left as it is.                      u=5 h=29 c=19121
+production, testing, staging: The demo data is only for the local environment.  u=2 h=3 c=6, sin cambios
+sin DEMO_PASSWORD o sin PERF_PASSWORD: Set ... in .env before seeding.          sin cambios
+primera vez: demo@example.com created. perf@example.com created.               u=4 h=28 c=19110
+segunda vez, con otras contraseñas: already exists: left as it is.             u=4 h=28 c=19110, mismo resumen
 ```
 
-Las cuentas que ya existían no cambiaron. Sin `--force`, en `production` Laravel cancela antes (`Command cancelled`, exit 1).
+La cuenta de demostración entra y muestra en Today cuatro hábitos con racha y sin marcar; el quinto, de lunes, miércoles y viernes, no toca en domingo.
 
 **Veredicto: CUMPLE.**
 
@@ -222,14 +203,14 @@ Las cuentas que ya existían no cambiaron. Sin `--force`, en `production` Larave
 **Exit code:** 0.
 
 ```
-antes de restaurar (control): las cuatro tablas DISTINTO (base de tests vacía)
+antes de restaurar (control): las cuatro tablas DISTINTO
 users:             real=3      tests=3      IGUAL
 habits:            real=26     tests=26     IGUAL
 habit_frequencies: real=26     tests=26     IGUAL
 completions:       real=19104  tests=19104  IGUAL
 ```
 
-**Caso de error:** un fichero que no existe, la base `mysql` como destino y una llamada sin destino terminan con 1, y las sumas siguen iguales. **Caso límite:** un hábito llamado «Café ñ» con un emoji, copiado desde la base de tests, borrado y restaurado, conserva los mismos bytes (`436166C3A920C3B120F09F8F83`). No se ha probado restaurar sobre la base real ni una copia incompleta.
+**Caso de error:** un fichero que no existe, la base `mysql` como destino, una llamada sin destino y una ruta con `..` terminan con 1, y las sumas no cambian. **Caso límite:** un hábito llamado «Café ñ» con un emoji, copiado desde la base de tests, borrado y restaurado, conserva los mismos bytes. No se ha probado restaurar sobre la base real. El rechazo de una copia incompleta tampoco se ha probado, porque exigía crear un fichero en `backups/`, fuera de las rutas en las que VERIFY puede escribir.
 
 **Veredicto: CUMPLE.**
 
@@ -237,11 +218,11 @@ completions:       real=19104  tests=19104  IGUAL
 
 > Diego confirma que crea y marca un hábito desde su móvil.
 
-**Comando:** no lo hay; se preguntó a Diego en esta sesión de VERIFY, indicando el commit.
+**Comando:** no lo hay; se preguntó a Diego en esta sesión, indicando el commit `081049b`, porque la tarjeta había cambiado desde la confirmación del primer ciclo.
 
-**Respuesta de Diego:** «Sí, creé y marqué».
+**Respuesta de Diego:** «Sí, con la versión actual».
 
-**Caso límite:** en la base real, su cuenta tenía en el momento de la comprobación 1 hábito y ninguna marca, compatible con haber marcado y desmarcado. No es una prueba independiente.
+Como apoyo, en la base real su cuenta tenía después 2 hábitos y 2 marcas, con el último hábito creado el 2026-12-27 a las 18:38 UTC, durante esta sesión, y una marca de ese día.
 
 **Veredicto: CUMPLE** (por confirmación de Diego).
 
@@ -249,19 +230,17 @@ completions:       real=19104  tests=19104  IGUAL
 
 > Today y la acción de marcar responden con un p95 de 800 ms o menos cada una, con el usuario de medida (20 hábitos). Se mide con el comando de rendimiento: 20 peticiones separadas 3 segundos por cada una.
 
-**Comando:** `docker compose exec -T app npm run perf`, tres veces seguidas y sin otros servidores de prueba levantados. Antes de repetir se fijó que solo cumpliría si las tres tiradas quedaban en 800 ms o menos.
+**Comando:** `docker compose exec app npm run perf`, tres veces seguidas y sin servidores de prueba levantados. Antes de medir se fijó que solo cumpliría si las tres tiradas quedaban en 800 ms o menos.
 
 **Exit code:** 0 las tres.
 
 ```
-17:46  Today  mediana 620 ms  p95 799 ms    marcar  mediana 381 ms  p95 428 ms
-17:49  Today  mediana 622 ms  p95 779 ms    marcar  mediana 383 ms  p95 418 ms
-17:51  Today  mediana 632 ms  p95 781 ms    marcar  mediana 375 ms  p95 435 ms
+19:20  Today  mediana 196 ms  p95 251 ms    marcar  mediana 133 ms  p95 150 ms
+19:22  Today  mediana 193 ms  p95 231 ms    marcar  mediana 114 ms  p95 122 ms
+19:24  Today  mediana 189 ms  p95 232 ms    marcar  mediana 113 ms  p95 145 ms
 ```
 
-La cuenta de medida de la base real tiene 20 hábitos y 18.626 marcas. **Caso de error:** el comando se detiene si una respuesta no es 200, según el código de `scripts/perf.js`; no se ha provocado.
-
-**Aviso:** el margen de Today es de 1 a 21 ms. Con la máquina más cargada, o con lo que añadan los siguientes sprints, puede dejar de cumplir.
+La cuenta de medida tiene 20 hábitos. Los recuentos de la base real eran los mismos antes y después. **Caso de error:** `npm run perf -- /no-existe` termina con 1 («respondió 404: solo se mide una respuesta 200»). Los tiempos son mucho menores que en el primer ciclo (p95 de Today entre 779 y 799 ms) y no se ha averiguado por qué, así que el riesgo anotado para el sprint 3 no se puede dar por resuelto.
 
 **Veredicto: CUMPLE.**
 
@@ -269,26 +248,31 @@ La cuenta de medida de la base real tiene 20 hábitos y 18.626 marcas. **Caso de
 
 > Today hace 8 consultas o menos, y las mismas con 1 hábito que con 20, comprobado con un test.
 
-**Comandos:** `php artisan test --filter="test_today_uses_at_most_8_queries"` y un recuento propio en `tinker` con el registro de consultas y sesión en base de datos.
+**Comandos:** `php artisan test --filter='test_today_uses_at_most_8_queries'` y un recuento propio en `tinker` con el registro de consultas.
 
 **Exit code:** 0.
 
 ```
 test:    1 passed (5 assertions)
-propio:  0, 1, 20 (con 3 años de marcas) y 50 hábitos: consultas=5 en todos
+propio:  0, 1, 20 (con 3 años de marcas) y 50 hábitos: status=200 consultas=5 en todos
 ```
 
-El test usa la sesión en la base y cuenta la petición completa. El recuento propio fija el usuario sin consultarlo, por lo que equivale a 6 en la aplicación. El test crea hábitos sin marcas; el recuento propio cubre el caso con marcas.
+El test usa la sesión en la base, cuenta la petición completa, compara 1 hábito con 20 y exige 8 o menos. Sus hábitos no tienen marcas; el recuento propio cubre el caso con marcas. El recuento propio fija el usuario sin consultarlo, así que en la aplicación son unas 6.
 
 **Veredicto: CUMPLE.**
 
+## Observaciones para Diego
+
+1. **Servidor lento.** Si el servidor tarda más de 10 segundos, la pantalla dice «Could not save» y desmarca el botón, pero la marca se guarda igualmente y aparece al recargar. No es un fallo del servidor, así que no rompe el criterio 3, y volver a tocar no duplica nada. Si se quiere que la pantalla no contradiga a la base en ese caso, sería un ticket nuevo.
+2. **Cabecera `Sec-Fetch-Site`.** Laravel 13 no pide el token CSRF a una petición con `Sec-Fetch-Site: same-origin`. Se ha comprobado en el código del framework y con `curl`. El navegador, por la IP de la wifi, recibe 419 sin token, y una página de otro origen no puede escribir esa cabecera. El criterio 6 se da por cumplido en ese sentido.
+
 ## Efectos de la verificación
 
-- En `backups/` quedan dos copias nuevas, fuera de Git. `habit_tracker-2026-12-27_170402Z.sql` es una copia de la base real. `habit_tracker_test-2026-12-27_170446Z.sql` se hizo cuando la base de tests contenía una copia de la real (incluye las cuentas y sus contraseñas cifradas) y conviene que Diego la borre.
-- `npm run perf` marcó y desmarcó un hábito de la cuenta de medida en la base real y creó sesiones. El total de marcas sigue en 19.104.
-- Se enviaron un PUT y un DELETE sin token a la aplicación real; respondieron 419.
+- En `backups/` quedan dos copias nuevas, fuera de Git. `habit_tracker-2026-12-27_183212Z.sql` es una copia de la base real. `habit_tracker_test-2026-12-27_183154Z.sql` contiene solo datos inventados de las pruebas y se puede borrar.
+- La base de tests tuvo una copia de los datos reales entre la restauración y la ejecución final de la suite. Al terminar no tiene usuarios, hábitos ni marcas.
+- `npm run perf` marcó y desmarcó un hábito de la cuenta de medida en la base real y creó sesiones.
+- Se enviaron peticiones sin token a la aplicación real; ninguna escribió marcas.
 - Los errores 500 provocados a propósito quedan en `storage/logs/laravel.log`, porque el servidor temporal comparte la carpeta del proyecto.
-- El servidor temporal y los navegadores se cerraron. La suite se ejecutó de nuevo (88 tests y 21 de Node, exit 0) y la base de tests quedó sin usuarios, hábitos ni marcas.
-- El hook bloqueó cuatro órdenes: registros en `/tmp` (se sustituyó por tuberías sin ficheros), la orden `eval` de `agent-browser` dentro de una sustitución de la shell (se ejecutó directa, como pedía el mensaje), un `rm` del script de prueba (el fichero se conserva, con `/* global window */` para que no rompa el lint) y un `sed -i` sobre este informe (se reescribió con `cat`).
+- El servidor temporal se detuvo y se eliminó, y los navegadores se cerraron. El hook no bloqueó ninguna orden.
 
-Resultado: FALLA
+Resultado: PASA
