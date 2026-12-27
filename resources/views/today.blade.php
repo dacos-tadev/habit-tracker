@@ -9,7 +9,7 @@
         </div>
     </header>
 
-    <main>
+    <main data-today="{{ $today }}" data-timezone="{{ $timezone }}">
         @if ($cards->isNotEmpty())
             <ul class="habits">
                 @foreach ($cards as ['habit' => $habit, 'done' => $done, 'streaks' => $streaks])

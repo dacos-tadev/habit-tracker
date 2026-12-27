@@ -1,5 +1,9 @@
 import { toggle } from './completion.js';
+import { watchDay } from './day.js';
 import { send } from './request.js';
+
+const { today, timezone } = /** @type {HTMLElement} */ (document.querySelector('main')).dataset;
+watchDay(/** @type {string} */ (today), /** @type {string} */ (timezone));
 
 const alert = /** @type {HTMLElement} */ (document.querySelector('[data-alert]'));
 

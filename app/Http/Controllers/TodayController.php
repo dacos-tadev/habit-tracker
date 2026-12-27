@@ -23,6 +23,7 @@ class TodayController
 
         return view('today', [
             'today' => $today,
+            'timezone' => $user->timezone,
             'hasHabits' => $habits->isNotEmpty(),
             'cards' => $habits
                 ->filter(fn (Habit $habit) => $habit->timeline()->isDue($today))

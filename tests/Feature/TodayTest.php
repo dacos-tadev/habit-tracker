@@ -21,4 +21,12 @@ class TodayTest extends TestCase
             ->assertOk()
             ->assertSee('No habits yet');
     }
+
+    public function test_the_page_says_which_day_it_shows_and_in_which_time_zone(): void
+    {
+        $this->travelTo('2026-03-10 23:30:00 UTC');
+
+        $this->actingAs(User::factory()->create(['timezone' => 'America/New_York']))->get('/')
+            ->assertSee('data-today="2026-03-10" data-timezone="America/New_York"', false);
+    }
 }
