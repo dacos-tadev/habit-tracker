@@ -259,7 +259,6 @@ button.check {
     border: 2px solid var(--line);
     border-radius: 50%;
     background: transparent;
-    color: transparent;
     transition:
         transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
         background-color 140ms ease,
@@ -272,11 +271,9 @@ button.check[aria-pressed='true'] {
     color: var(--on-accent);
 }
 
-/* En modo de colores forzados el relleno desaparece: el signo tiene que seguir viéndose. */
-@media (forced-colors: active) {
-    button.check[aria-pressed='true'] {
-        color: ButtonText;
-    }
+/* Se oculta el dibujo y no su color: en modo de colores forzados, un color transparente se sustituye. */
+button.check[aria-pressed='false'] svg {
+    visibility: hidden;
 }
 
 dialog {
@@ -304,18 +301,16 @@ dialog form + form {
     margin-top: 1.5rem;
 }
 
+/* Pegado abajo pero dentro del flujo: al final de la lista no tapa la última tarjeta. */
 .toast {
-    position: fixed;
+    position: sticky;
     bottom: max(1rem, env(safe-area-inset-bottom));
-    left: 50%;
-    width: min(30rem, calc(100% - 2rem));
-    margin: 0;
+    margin: 1rem 0 0;
     padding: 0.75rem 0.875rem;
     border: 1px solid var(--danger);
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--danger);
-    transform: translateX(-50%);
 }
 
 .toast:empty {

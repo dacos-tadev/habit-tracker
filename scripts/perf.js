@@ -68,7 +68,10 @@ async function measureAccount() {
         }),
     });
     if (!answer.location || answer.location.endsWith('/login')) {
-        throw new Error('No se pudo entrar con perf@example.com: ejecuta `php artisan db:seed`.');
+        throw new Error(
+            'No se pudo entrar con perf@example.com. Ejecuta `php artisan db:seed`; si la cuenta ya existía, ' +
+                'PERF_PASSWORD en .env tiene que ser la contraseña con la que se creó.',
+        );
     }
 
     const today = await request('/');
