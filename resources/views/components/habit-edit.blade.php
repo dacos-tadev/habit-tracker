@@ -14,15 +14,24 @@
 <form method="post" action="{{ route('habits.update', $habit, false) }}" data-busy="Saving…">
     @csrf
     @method('PUT')
-    <x-field
-        name="habit_name"
-        label="Name"
-        :id="$id.'-name'"
-        :bag="'habit'.$habit->id"
-        :value="$name"
-        maxlength="100"
-        autocomplete="off"
-    />
+    {{-- Escrito a mano y no con x-field: este formulario se repite en cada tarjeta, y cada
+         componente Blade de más se nota en la carga de Today. --}}
+    <div class="field">
+        <label for="{{ $id }}-name">Name</label>
+        <input
+            id="{{ $id }}-name"
+            type="text"
+            name="habit_name"
+            value="{{ $name }}"
+            maxlength="100"
+            autocomplete="off"
+            required
+            @if ($bag->has('habit_name')) aria-invalid="true" aria-describedby="{{ $id }}-name-note" autofocus @endif
+        >
+        @if ($bag->has('habit_name'))
+            <p class="error" id="{{ $id }}-name-note">{{ $bag->first('habit_name') }}</p>
+        @endif
+    </div>
     <fieldset class="days" @if ($daysError) aria-describedby="{{ $id }}-days-error" @endif>
         <legend>Days</legend>
         @foreach (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as $index => $weekday)

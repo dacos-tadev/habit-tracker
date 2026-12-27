@@ -11,7 +11,7 @@ Rango revisado: `fase-verify.4..HEAD` (tickets 26, 27, 28, 09, 10, 29, 11 y 12).
 | Nit | `tests/scripts/db-restore.sh` | Si MySQL no arranca, la prueba no termina. | Pendiente, sin urgencia. |
 | Nit | `public/js/habit.js` | Al marcar y desmarcar un día, «Nothing marked yet» no vuelve hasta recargar. | Sin cambios. |
 | Bloqueante de calidad | `app/Http/Controllers/HabitController.php` | El nombre y los días se guardaban por separado. | Corregido: `Habit::edit` guarda los dos en la misma transacción. |
-| Bloqueante de calidad | `resources/views/components/habit-edit.blade.php` | Reescribía a mano el componente de campo. | Corregido: `x-field` admite identificador, bolsa de errores y valor. |
+| Bloqueante de calidad | `resources/views/components/habit-edit.blade.php` | Reescribía a mano el componente de campo. | Se corrigió y se deshizo: el componente de más subía Today unos 90 ms (649 frente a 555 ms). |
 | Bloqueante de calidad | `app/Models/Habit.php` | Los bits de la frecuencia se comparan fuera de `Frequency`, y el ticket 13 usará `null`. | Aplazado al sprint 4 por decisión de Diego. |
 | Bloqueante de calidad | `app/Domain/Timeline.php` | «Un hábito siempre tiene frecuencia» no está en los tipos. | Aplazado al sprint 4. |
 | Bloqueante de calidad | `app/Http/Controllers/HabitController.php` | Cada acción busca por su cuenta el hábito del usuario. | Aplazado al sprint 4. |
@@ -19,5 +19,9 @@ Rango revisado: `fase-verify.4..HEAD` (tickets 26, 27, 28, 09, 10, 29, 11 y 12).
 | Importante de calidad | `app/Domain/Calendar.php` | Devolvía días corregibles de otros meses y la vista los filtraba. | Corregido. |
 | Menor de calidad | `public/css/app.css` | La hoja pasó de 329 a 633 líneas. | Dividida en `app.css`, `habits.css` y `habit.css`, por decisión de Diego. |
 | Menor de calidad | `app/Domain/Calendar.php` | Interpreta el mes pedido; iconos, días de la semana y sumas de días están repetidos. | Sin cambios. |
+
+## Rendimiento tras la revisión
+
+Today dio un p95 de 1089 ms en la aplicación real, por encima del límite de 800. Parte era del equipo, porque marcar también se había triplicado, y parte de las vistas compiladas en `/mnt/c`. Por decisión de Diego, `compose.yaml` las lleva ahora a `/tmp`: Today 669 ms, pantalla del hábito 726 ms y marcar 485 ms. Este cambio tampoco ha pasado por la revisión de código.
 
 Important abiertos: 0

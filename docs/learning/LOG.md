@@ -80,3 +80,9 @@ D: Desplegamos la edición rápida con un botón y un panel, en lugar de details
 C: Un atributo autofocus desplaza la página hasta el campo, así que un error lejano deja de pasar desapercibido.
 E: Guardar solo el nombre adelantaba los días programados para mañana; la lección es probar el formulario sin cambiar nada.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-27 · build · Sprint 3, rendimiento
+D: Sacamos las vistas compiladas de /mnt/c, en lugar de quitar la edición rápida de cada tarjeta.
+C: Cada componente Blade comprueba su fichero compilado en cada petición, y en disco compartido es caro.
+E: Reutilizar un componente por limpieza encareció Today; la lección es medir después de cada refactor.
+R: PREREQ DEVELOPMENT-TOOLS

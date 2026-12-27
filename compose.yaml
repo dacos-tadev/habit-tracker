@@ -3,6 +3,10 @@ services:
   app:
     build: .
     restart: unless-stopped
+    # Las vistas compiladas, fuera de /mnt/c: cada componente Blade las comprueba en cada petición, y
+    # desde Windows eso puso Today por encima de los 800 ms del ADR 0010.
+    environment:
+      VIEW_COMPILED_PATH: /tmp
     # Abierto a la wifi de casa para entrar desde el móvil.
     ports:
       - "8000:80"

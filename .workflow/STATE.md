@@ -10,14 +10,14 @@
 
 ## Riesgo
 
-p95 de Today (límite 800 ms): 252 ms tras el ticket 09 y 742 a 790 al final. La edición rápida suma unos 100 ms; el resto no se sabe. Sacar las vistas compiladas de `/mnt/c` podría ayudar (719 frente a 529 ms, una comparación).
+Rendimiento (ADR 0010, límite 800 ms). Las medidas de un mismo día varían hasta el triple sin saber por qué. Today llegó a 1089 ms de p95; con las vistas compiladas en `/tmp` (`compose.yaml`, decidido por Diego) bajó a 669, con la pantalla del hábito en 726. Margen escaso: cada componente Blade repetido por tarjeta cuenta.
 
 ## Pendiente de que decida Diego
 
 - Con el correo caído, al volver a entrar la pantalla afirma haber enviado el enlace (puede ir con el 21).
 - `tsc` no revisa `scripts/perf.js`: pide `@types/node`.
 - Con la letra grande, el botón de marcar queda a la izquierda.
-- `docs/review/checklist-diego.md` sigue sin rellenar.
+- La checklist de Diego sigue sin rellenar.
 
 ## Decisiones vivas
 
@@ -30,6 +30,7 @@ p95 de Today (límite 800 ms): 252 ms tras el ticket 09 y 742 a 790 al final. La
 - La base real es de uso diario. Copiar con `docker compose exec mysql db-backup` antes de migrar.
 - Los tests vacían la base de pruebas: no lanzarlos durante pruebas en vivo.
 - Las skills de interfaz no se activaron en esta sesión de BUILD.
+- `security-review` falla sin `origin/HEAD`: revisar el rango a mano.
 - Para el ticket 23, Diego crea antes las credenciales de Google.
 
 ## Bloqueos
