@@ -1,4 +1,16 @@
 /**
+ * Lo que toggle() pinta al guardar: las rachas nuevas, dentro de `root`.
+ *
+ * @param {ParentNode} root
+ */
+export function showStreaks(root) {
+    return (/** @type {{ current: number, best: number }} */ { current, best }) => {
+        /** @type {HTMLElement} */ (root.querySelector('[data-current]')).textContent = String(current);
+        /** @type {HTMLElement} */ (root.querySelector('[data-best]')).textContent = String(best);
+    };
+}
+
+/**
  * Marca o desmarca un hábito. El botón cambia al instante y vuelve atrás si no se guarda.
  *
  * @param {HTMLElement} button

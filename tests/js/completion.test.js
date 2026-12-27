@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { toggle } from '../../public/js/completion.js';
+import { showStreaks, toggle } from '../../public/js/completion.js';
 
 /** Lo que completion.js usa de un botón. */
 function button(pressed = 'false') {
@@ -102,4 +102,14 @@ test('a failure while painting the streaks does not undo a saved completion', as
 
     assert.equal(target.getAttribute('aria-pressed'), 'true');
     assert.equal(target.getAttribute('aria-busy'), null);
+});
+
+test('the new streaks are written where the page shows them', () => {
+    const current = { textContent: '1' };
+    const best = { textContent: '2' };
+    const root = /** @type {any} */ ({ querySelector: (/** @type {string} */ selector) => (selector === '[data-current]' ? current : best) });
+
+    showStreaks(root)({ current: 9, best: 12 });
+
+    assert.deepEqual([current.textContent, best.textContent], ['9', '12']);
 });

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Frequency;
 use App\Models\Habit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,5 +91,27 @@ class HabitPageTest extends TestCase
         foreach (['', '?month=2023-03', '?month=2025-02'] as $query) {
             $this->assertLessThanOrEqual(8, $this->queriesFor($this->user, "/habits/{$habit->id}$query"));
         }
+    }
+
+    public function test_only_today_and_the_7_days_before_can_be_tapped(): void
+    {
+        $url = fn (string $date) => "data-url=\"/habits/{$this->habit->id}/completions/$date\"";
+        $this->habit->markDone('2026-03-09', '2026-03-10');
+
+        $this->open()
+            ->assertSee($url('2026-03-03'), false)
+            ->assertSee($url('2026-03-10'), false)
+            ->assertDontSee($url('2026-03-02'), false)
+            ->assertDontSee($url('2026-03-11'), false)
+            ->assertSeeInOrder(['aria-label="Done: Monday 9 March"', 'aria-pressed="true"', 'aria-label="Done: Tuesday 10 March"', 'aria-pressed="false"'], false);
+    }
+
+    public function test_the_days_off_cannot_be_tapped(): void
+    {
+        $habit = $this->user->addHabit('Gym', new Frequency(1), '2026-03-02'); // solo lunes
+
+        $this->get("/habits/{$habit->id}")
+            ->assertSee('/completions/2026-03-09', false)
+            ->assertDontSee('/completions/2026-03-10', false);
     }
 }

@@ -7,6 +7,9 @@ namespace App\Domain;
  */
 final class Timeline
 {
+    /** Cuántos días antes de hoy se pueden corregir. */
+    private const CORRECTABLE_DAYS = 7;
+
     /**
      * @param  array<string, Frequency>  $frequencies  Primer día en que vale cada una.
      */
@@ -48,6 +51,20 @@ final class Timeline
                 }
             }
         }
+    }
+
+    /**
+     * Los días que se pueden marcar y desmarcar: hoy y los 7 anteriores, si tocaban. La usan el
+     * calendario para ofrecerlos y la escritura para admitirlos. Al salir de un recorrido de días,
+     * una fecha imposible nunca está.
+     *
+     * @return list<string>
+     */
+    public function markableDates(string $today): array
+    {
+        $from = gmdate('Y-m-d', strtotime("$today UTC") - self::CORRECTABLE_DAYS * 86400);
+
+        return iterator_to_array($this->dueDates($today, $from), false);
     }
 
     public function isDue(string $date): bool

@@ -1,4 +1,4 @@
-import { toggle } from './completion.js';
+import { showStreaks, toggle } from './completion.js';
 import { watchDay } from './day.js';
 import { send } from './request.js';
 
@@ -11,10 +11,7 @@ for (const button of document.querySelectorAll('button[data-url]')) {
             /** @type {HTMLElement} */ (button),
             send,
             (message) => (alert.textContent = message),
-            ({ current, best }) => {
-                /** @type {HTMLElement} */ (card.querySelector('[data-current]')).textContent = String(current);
-                /** @type {HTMLElement} */ (card.querySelector('[data-best]')).textContent = String(best);
-            },
+            showStreaks(card),
         ),
     );
 }

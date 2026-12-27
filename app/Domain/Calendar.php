@@ -12,12 +12,14 @@ final readonly class Calendar
      * @param  array<string, DayState>  $days  Todos los días del mes, en orden.
      * @param  ?string  $previous  El mes anterior, si se puede ver.
      * @param  ?string  $next  El siguiente, si se puede ver.
+     * @param  list<string>  $markable  Los días que se pueden corregir, aunque sean de otro mes.
      */
     private function __construct(
         public string $month,
         public array $days,
         public ?string $previous,
         public ?string $next,
+        public array $markable,
     ) {}
 
     /**
@@ -55,6 +57,7 @@ final readonly class Calendar
             $days,
             $month > $first ? gmdate('Y-m', strtotime('-1 month', $start)) : null,
             $month < $current ? gmdate('Y-m', strtotime('+1 month', $start)) : null,
+            $timeline->markableDates($today),
         );
     }
 }

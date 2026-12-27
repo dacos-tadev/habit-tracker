@@ -307,7 +307,7 @@ dialog form + form {
     margin-top: 1.5rem;
 }
 
-/* En su propia fila, debajo del nombre y del botón. */
+/* En su propia fila: debajo del nombre y del botón, o debajo del calendario. */
 .card-alert {
     flex-basis: 100%;
     margin: 0;
@@ -316,6 +316,10 @@ dialog form + form {
     border-radius: var(--radius);
     color: var(--danger);
     font-size: 0.875rem;
+}
+
+.calendar .card-alert {
+    margin-top: 0.75rem;
 }
 
 .card-alert:empty {
@@ -416,13 +420,34 @@ dialog form + form {
     height: 1rem;
 }
 
-[data-state='done'] .day {
+/* Los días que se pueden corregir son botones, y llevan borde. */
+button.day {
+    width: 100%;
+    padding: 0;
+    border-color: var(--text);
+    background: transparent;
+    color: var(--text);
+    font-weight: 400;
+}
+
+[data-state='done'] span.day,
+button.day[aria-pressed='true'] {
     background: var(--accent);
     color: var(--on-accent);
 }
 
-[data-state='off'] .day,
-[data-state='future'] .day {
+button.day[aria-pressed='true'] .no,
+button.day[aria-pressed='false'] .yes {
+    display: none;
+}
+
+.yes,
+.no {
+    display: flex;
+}
+
+[data-state='off'] span.day,
+[data-state='future'] span.day {
     color: var(--muted);
 }
 

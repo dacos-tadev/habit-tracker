@@ -50,7 +50,8 @@ class Habit extends Model
     }
 
     /**
-     * Solo se marca y desmarca hoy, y solo si toca. Devuelve false si el día no se admite.
+     * Solo se marcan y desmarcan los días de Timeline::markableDates(). Devuelve false si el día
+     * no se admite.
      */
     public function markDone(string $date, string $today): bool
     {
@@ -71,7 +72,7 @@ class Habit extends Model
         return DB::transaction(function () use ($date, $today, $write) {
             $this->newQuery()->whereKey($this->id)->lockForUpdate()->first();
 
-            if ($date !== $today || ! $this->load('frequencies')->timeline()->isDue($date)) {
+            if (! in_array($date, $this->load('frequencies')->timeline()->markableDates($today), true)) {
                 return false;
             }
             $write();

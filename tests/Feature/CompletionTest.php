@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Frequency;
 use App\Models\Habit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,14 +60,14 @@ class CompletionTest extends TestCase
     }
 
     // A las 23:30 UTC del día 10, en Madrid ya es 11 y en Nueva York todavía es 10.
-    #[TestWith(['Europe/Madrid', '2026-03-11', '2026-03-10'])]
+    #[TestWith(['Europe/Madrid', '2026-03-11', '2026-03-12'])]
     #[TestWith(['America/New_York', '2026-03-10', '2026-03-11'])]
-    public function test_only_today_in_the_time_zone_of_the_account_is_accepted(string $zone, string $today, string $other): void
+    public function test_the_last_day_accepted_is_today_in_the_time_zone_of_the_account(string $zone, string $today, string $tomorrow): void
     {
         $this->user->update(['timezone' => $zone]);
         $this->travelTo('2026-03-10 23:30:00 UTC');
 
-        $this->putJson($this->url($other))->assertUnprocessable()->assertJsonPath('message', 'This day can no longer be marked. Reload the page.');
+        $this->putJson($this->url($tomorrow))->assertUnprocessable()->assertJsonPath('message', 'This day can no longer be marked. Reload the page.');
         $this->assertDatabaseEmpty('completions');
 
         $this->putJson($this->url($today))->assertSuccessful();
@@ -97,14 +98,50 @@ class CompletionTest extends TestCase
         }
     }
 
-    public function test_an_old_completion_cannot_be_removed(): void
+    public function test_a_completion_can_be_removed_up_to_7_days_later(): void
     {
         $this->putJson($this->url());
-        $this->travel(1)->days();
 
+        $this->travel(8)->days();
         $this->deleteJson($this->url())->assertUnprocessable();
-
         $this->assertDatabaseCount('completions', 1);
+
+        $this->travel(-1)->days();
+        $this->deleteJson($this->url())->assertSuccessful();
+        $this->assertDatabaseEmpty('completions');
+    }
+
+    // Hoy es martes 10 de marzo. El hábito es de lunes a viernes desde el 1.
+    #[TestWith(['2026-03-03', 200])] // hace 7 días
+    #[TestWith(['2026-03-02', 422])] // hace 8
+    #[TestWith(['2026-03-07', 422])] // sábado: no toca
+    #[TestWith(['2026-03-11', 422])] // mañana
+    #[TestWith(['2026-02-30', 422])] // no existe
+    #[TestWith(['2026-12-32', 422])] // no existe
+    public function test_only_the_due_days_of_the_last_week_can_be_corrected(string $date, int $status): void
+    {
+        $habit = $this->user->addHabit('Work', new Frequency(1 | 2 | 4 | 8 | 16), '2026-03-01');
+
+        $this->putJson("/habits/{$habit->id}/completions/$date")->assertStatus($status);
+
+        $this->assertDatabaseCount('completions', $status === 200 ? 1 : 0);
+    }
+
+    public function test_a_day_before_the_habit_was_created_cannot_be_marked(): void
+    {
+        $this->putJson($this->url('2026-03-09'))->assertUnprocessable();
+    }
+
+    public function test_filling_the_only_gap_joins_the_streak(): void
+    {
+        $habit = $this->user->addHabit('Walk', from: '2026-03-02');
+        // Nueve días hasta hoy, con un hueco hace tres.
+        foreach ([2, 3, 4, 5, 6, 8, 9, 10] as $day) {
+            $date = sprintf('2026-03-%02d', $day);
+            $habit->completions()->create(['date' => $date]);
+        }
+
+        $this->putJson("/habits/{$habit->id}/completions/2026-03-07")->assertExactJson(['current' => 9, 'best' => 9]);
     }
 
     #[TestWith(['PUT'])]

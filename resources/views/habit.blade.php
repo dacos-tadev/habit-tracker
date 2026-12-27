@@ -6,6 +6,8 @@
     // Huecos hasta el día de la semana en que empieza el mes, con el lunes primero.
     $blanks = gmdate('N', strtotime("{$calendar->month}-01 UTC")) - 1;
     $weeks = array_chunk([...array_fill(0, $blanks, null), ...array_keys($calendar->days)], 7);
+    // Los que se ven en este mes: cada uno con su botón y su aviso.
+    $markable = array_values(array_intersect(array_keys($calendar->days), $calendar->markable));
 @endphp
 <x-layout :title="$habit->name" script="/js/habit.js">
     <header class="page-head">
@@ -55,13 +57,28 @@
                                 @else
                                     @php($state = $calendar->days[$date])
                                     <td data-date="{{ $date }}" data-state="{{ $state->value }}" @if ($date === $today) aria-current="date" @endif>
-                                        <span class="day">
-                                            {{ (int) substr($date, 8) }}
-                                            @isset($signs[$state->value])
-                                                <x-icon :name="$signs[$state->value]" />
-                                            @endisset
-                                            <span class="visually-hidden">{{ $state->label() }}</span>
-                                        </span>
+                                        @if (in_array($date, $markable, true))
+                                            <button
+                                                type="button"
+                                                class="day"
+                                                aria-label="Done: {{ gmdate('l j F', strtotime("$date UTC")) }}"
+                                                aria-pressed="{{ $state === DayState::Done ? 'true' : 'false' }}"
+                                                data-url="{{ route('completions.store', [$habit, $date], false) }}"
+                                                data-day="{{ $date }}"
+                                            >
+                                                {{ (int) substr($date, 8) }}
+                                                <span class="yes"><x-icon name="check" /></span>
+                                                <span class="no"><x-icon :name="$signs[$date === $today ? 'pending' : 'missed']" /></span>
+                                            </button>
+                                        @else
+                                            <span class="day">
+                                                {{ (int) substr($date, 8) }}
+                                                @isset($signs[$state->value])
+                                                    <x-icon :name="$signs[$state->value]" />
+                                                @endisset
+                                                <span class="visually-hidden">{{ $state->label() }}</span>
+                                            </span>
+                                        @endif
                                     </td>
                                 @endif
                             @endforeach
@@ -76,8 +93,16 @@
                 @endforeach
             </ul>
 
+            @foreach ($markable as $date)
+                <p class="card-alert" role="alert" data-alert="{{ $date }}" data-label="{{ gmdate('j F', strtotime("$date UTC")) }}"></p>
+            @endforeach
+
+            @if ($markable !== [])
+                <p class="note">Tap an outlined day to correct it. You can change today and the last 7 days.</p>
+            @endif
+
             @unless ($hasCompletions)
-                <p class="note">Nothing marked yet.</p>
+                <p class="note" data-nothing>Nothing marked yet.</p>
             @endunless
         </section>
     </main>
