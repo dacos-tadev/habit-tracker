@@ -187,7 +187,8 @@ button.quiet {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    /* Con más separación, los tres botones no caben junto al título a 320 px. */
+    gap: 0.75rem;
     margin-bottom: 2rem;
 }
 
@@ -203,8 +204,14 @@ button.quiet {
 
 .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+}
+
+/* Más estrecho que en un formulario: en la barra comparte fila con el título y dos botones más. */
+.actions button.quiet {
+    padding-inline: 0.875rem;
 }
 
 svg {
@@ -223,9 +230,21 @@ button.check {
     border-radius: 50%;
 }
 
-button.icon {
+button.icon,
+a.icon {
     width: 2.75rem;
     min-height: 2.75rem;
+}
+
+/* El que lleva a otra pantalla: con borde, como «Log out». */
+a.icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--text);
 }
 
 .habits {
@@ -329,6 +348,16 @@ dialog form + form {
 .habit h2 a {
     color: inherit;
     text-decoration-color: var(--line);
+}
+
+/* Una fila de Habits: toda ella es el enlace. */
+a.habit {
+    flex-wrap: nowrap;
+    /* Con la letra grande, el relleno de una tarjeta de Today parte las palabras del nombre. */
+    gap: 0.5rem;
+    padding: 1rem 0.5rem 1rem 1rem;
+    color: inherit;
+    text-decoration: none;
 }
 
 .visually-hidden {

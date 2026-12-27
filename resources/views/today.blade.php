@@ -2,6 +2,9 @@
     <header class="topbar">
         <h1>Today</h1>
         <div class="actions">
+            <a class="icon" href="{{ route('habits.index', [], false) }}" aria-label="All habits">
+                <x-icon name="list" />
+            </a>
             <button type="button" class="icon" data-open="new-habit" aria-label="New habit" aria-haspopup="dialog">
                 <x-icon name="plus" />
             </button>

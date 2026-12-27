@@ -12,6 +12,11 @@ use Illuminate\Http\Request;
 
 class HabitController
 {
+    public function index(#[CurrentUser] User $user): View
+    {
+        return view('habits', ['habits' => $user->habits()->orderBy('id')->get()]);
+    }
+
     public function show(Request $request, #[CurrentUser] User $user, string $habit): View
     {
         // El hábito se busca entre los del usuario: uno ajeno responde 404.

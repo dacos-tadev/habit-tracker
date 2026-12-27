@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 // no-store: «atrás» no debe enseñar una copia vieja, ni los hábitos después de cerrar la sesión.
 Route::middleware(['auth', 'verified', 'cache.headers:no_store'])->group(function () {
     Route::get('/', TodayController::class)->name('today');
+    Route::get('/habits', [HabitController::class, 'index'])->name('habits.index');
     Route::post('/habits', [HabitController::class, 'store'])->name('habits.store');
     Route::get('/habits/{habit}', [HabitController::class, 'show'])->whereNumber('habit')->name('habits.show');
 

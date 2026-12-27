@@ -28,7 +28,7 @@ check() {
         document.querySelector('.card-alert').textContent = 'The server did not respond. Reload the page to check if the change was saved.';
         const width = document.documentElement.clientWidth;
         const scroll = document.documentElement.scrollWidth;
-        const out = ['.habit h2', '.streak', '.card-alert', 'button.check', 'button.icon', 'button.quiet'].filter((selector) => {
+        const out = ['.habit h2', '.streak', '.card-alert', 'button.check', 'a.icon', 'button.icon', 'button.quiet'].filter((selector) => {
             const box = document.querySelector(selector).getBoundingClientRect();
             return box.width === 0 || box.left < 0 || box.right > width;
         });
