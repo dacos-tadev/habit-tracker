@@ -1,5 +1,5 @@
 // Comando de rendimiento (ADR 0010). Se ejecuta dentro de `app`:
-//   docker compose exec app npm run perf             Today y marcar, con la cuenta de medida
+//   docker compose exec app npm run perf             Today, un hábito y marcar, con la cuenta de medida
 //   docker compose exec app npm run perf -- /ruta    una página sin sesión
 import { setTimeout as wait } from 'node:timers/promises';
 import { summarize } from './stats.js';
@@ -52,7 +52,7 @@ async function measure(label, send) {
     console.log(`${label}  mediana ${median.toFixed(0)} ms  p95 ${p95.toFixed(0)} ms`);
 }
 
-/** Entra con la cuenta de medida (`php artisan db:seed`) y mide Today y la acción de marcar. */
+/** Entra con la cuenta de medida (`php artisan db:seed`) y mide Today, un hábito y la acción de marcar. */
 async function measureAccount() {
     process.loadEnvFile('.env');
     const password = process.env.PERF_PASSWORD;
@@ -78,7 +78,11 @@ async function measureAccount() {
     const token = attribute(today.body, 'name="csrf-token" content="');
     const completion = attribute(today.body, 'data-url="');
 
+    // El primer hábito de la cuenta de medida: tres años de historial.
+    const habit = `/habits/${attribute(today.body, 'href="/habits/')}`;
+
     await measure(`${ORIGIN}/`, () => request('/'));
+    await measure(`${ORIGIN}${habit}`, () => request(habit));
     // Marcar y desmarcar por turnos: cada petición escribe, y el hábito acaba sin marca.
     await measure(`${ORIGIN}${completion}`, (number) =>
         request(completion, {

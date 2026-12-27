@@ -23,7 +23,7 @@ check() {
     agent-browser --session "$session" set viewport "$1" 844 > /dev/null
     result=$(agent-browser --session "$session" eval "(() => {
         document.documentElement.style.fontSize = '$2px';
-        const title = document.querySelector('.habit h2');
+        const title = document.querySelector('.habit h2 a');
         title.textContent = '$3' || 'W'.repeat(100);
         document.querySelector('.card-alert').textContent = 'The server did not respond. Reload the page to check if the change was saved.';
         const width = document.documentElement.clientWidth;

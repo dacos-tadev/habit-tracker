@@ -15,7 +15,7 @@
                 @foreach ($cards as ['habit' => $habit, 'done' => $done, 'streaks' => $streaks])
                     <li class="habit">
                         <div class="about">
-                            <h2>{{ $habit->name }}</h2>
+                            <h2><a href="{{ route('habits.show', $habit, false) }}">{{ $habit->name }}</a></h2>
                             <p class="streak" aria-live="polite" aria-atomic="true">
                                 Streak <span data-current>{{ $streaks->current }}</span>
                                 · Best <span data-best>{{ $streaks->best }}</span>

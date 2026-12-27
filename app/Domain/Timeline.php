@@ -16,6 +16,14 @@ final class Timeline
     }
 
     /**
+     * El día en que empieza el hábito: antes no existía.
+     */
+    public function firstDay(): ?string
+    {
+        return array_key_first($this->frequencies);
+    }
+
+    /**
      * Los días que tocaban entre $from y $until, los dos incluidos. Sin $from, desde el primero.
      *
      * @return iterable<string>

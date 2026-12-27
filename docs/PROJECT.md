@@ -181,4 +181,4 @@ La cobertura mínima del 80 % se aplica al código PHP.
 
 ### Rendimiento
 
-`docker compose exec app npm run perf` entra con la cuenta de medida y mide Today y la acción de marcar: 20 peticiones separadas 3 segundos por cada una, contra `http://localhost` dentro de `app`, con la mediana y el p95 ([ADR 0010](./adr/0010-rendimiento-con-peticiones-espaciadas.md)). Con `npm run perf -- /ruta` mide una página sin sesión. En Git Bash hay que anteponer `MSYS_NO_PATHCONV=1`, o la ruta se convierte en una de Windows.
+`docker compose exec app npm run perf` entra con la cuenta de medida y mide Today, la pantalla de un hábito y la acción de marcar: 20 peticiones separadas 3 segundos por cada una, contra `http://localhost` dentro de `app`, con la mediana y el p95 ([ADR 0010](./adr/0010-rendimiento-con-peticiones-espaciadas.md)). Con `npm run perf -- /ruta` mide una página sin sesión. En Git Bash hay que anteponer `MSYS_NO_PATHCONV=1`, o la ruta se convierte en una de Windows.

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'cache.headers:no_store'])->group(function () {
     Route::get('/', TodayController::class)->name('today');
     Route::post('/habits', [HabitController::class, 'store'])->name('habits.store');
+    Route::get('/habits/{habit}', [HabitController::class, 'show'])->whereNumber('habit')->name('habits.show');
 
     Route::controller(CompletionController::class)
         ->prefix('habits/{habit}/completions/{date}')
