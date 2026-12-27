@@ -2,7 +2,7 @@
 
 **What to build:** Diego ve todos sus hábitos en una pantalla, crea y edita cualquiera, los borra y filtra por categoría.
 
-**Blocked by:** 12 (Borrar un hábito con confirmación), 15 (Descripción, categoría, icono y color)
+**Blocked by:** 12 (Borrar un hábito con confirmación), 15 (Descripción, categoría, icono y color), 29 (Lista mínima de Habits)
 
 **Status:** ready-for-agent
 

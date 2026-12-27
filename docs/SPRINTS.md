@@ -72,14 +72,24 @@ perf: Today hace 8 consultas o menos, y las mismas con 1 hábito que con 20, com
 
 ## Sprint 3
 
-**Corregir y elegir días.** Diego revisa el historial, arregla olvidos, elige qué días toca cada hábito y borra los que sobran.
+**Corregir y elegir días.** Diego revisa el historial, arregla olvidos, elige qué días toca cada hábito y borra los que sobran. Antes se corrigen los fallos que encontró la [revisión del Sprint 2](./REVIEW.md). Los tickets se hacen en el orden de la lista, que no es el de su número.
 
 Tickets:
 
+- [26: Restaurar aunque la base esté dañada](../.scratch/mvp/issues/26-restaurar-base-danada.md)
+- [27: Today no engaña cuando algo falla](../.scratch/mvp/issues/27-avisos-y-copias-antiguas.md)
+- [28: Una sola búsqueda de los días que tocan](../.scratch/mvp/issues/28-una-sola-busqueda-de-dias.md)
 - [09: Ver el historial en un calendario mensual](../.scratch/mvp/issues/09-calendario-mensual.md)
 - [10: Corregir los últimos 7 días](../.scratch/mvp/issues/10-corregir-siete-dias.md)
+- [29: Lista mínima de Habits](../.scratch/mvp/issues/29-lista-minima-de-habits.md)
 - [11: Elegir los días y edición rápida](../.scratch/mvp/issues/11-elegir-dias-y-edicion-rapida.md)
 - [12: Borrar un hábito con confirmación](../.scratch/mvp/issues/12-borrar-un-habito.md)
+
+aceptacion: En un MySQL desechable, `db-restore` restaura una copia aunque la base no exista, tras una segunda confirmación. Si la importación falla, dice cómo volver a la copia anterior.
+
+aceptacion: Con dos hábitos que no se guardan, los dos avisos siguen visibles. Tras 10 segundos sin respuesta, el mensaje no afirma que no se guardó.
+
+aceptacion: Después de cerrar la sesión, el botón «atrás» no enseña los hábitos. Después de corregir un día, «atrás» enseña en Today la racha nueva.
 
 aceptacion: El calendario de un hábito muestra los días hechos, no hechos y no programados del mes, y permite ver los meses anteriores.
 
@@ -94,6 +104,8 @@ aceptacion: Añadir el viernes a un hábito de lunes y miércoles conserva la ra
 aceptacion: Si hoy está marcado, el cambio de días empieza mañana y la marca de hoy se conserva.
 
 aceptacion: Cambiar los días y deshacerlo el mismo día deja la racha como estaba.
+
+aceptacion: Un hábito que hoy no toca se alcanza desde Habits y se puede editar.
 
 aceptacion: Borrar un hábito pide confirmación y elimina también su historial.
 
