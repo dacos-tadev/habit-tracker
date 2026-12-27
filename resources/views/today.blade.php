@@ -10,16 +10,22 @@
     </header>
 
     <main>
-        @if ($habits->isNotEmpty())
+        @if ($cards->isNotEmpty())
             <ul class="habits">
-                @foreach ($habits as $habit)
+                @foreach ($cards as ['habit' => $habit, 'done' => $done, 'streaks' => $streaks])
                     <li class="habit">
-                        <h2>{{ $habit->name }}</h2>
+                        <div class="about">
+                            <h2>{{ $habit->name }}</h2>
+                            <p class="streak" aria-live="polite" aria-atomic="true">
+                                Streak <span data-current>{{ $streaks->current }}</span>
+                                · Best <span data-best>{{ $streaks->best }}</span>
+                            </p>
+                        </div>
                         <button
                             type="button"
                             class="check"
                             aria-label="Done: {{ $habit->name }}"
-                            aria-pressed="{{ $habit->completions->isNotEmpty() ? 'true' : 'false' }}"
+                            aria-pressed="{{ $done ? 'true' : 'false' }}"
                             data-url="{{ route('completions.store', [$habit, $today], false) }}"
                         >
                             <x-icon name="check" />

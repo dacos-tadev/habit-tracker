@@ -76,6 +76,23 @@ class HabitTest extends TestCase
             ->assertSee('No habits yet');
     }
 
+    public function test_each_card_shows_the_current_and_the_best_streak(): void
+    {
+        $this->travelTo('2026-03-01 12:00:00 UTC');
+        $user = User::factory()->create();
+        $habit = $user->addHabit('Read');
+        foreach (['2026-03-01', '2026-03-02', '2026-03-03', '2026-03-04', '2026-03-05'] as $date) {
+            $habit->markDone($date);
+        }
+        $this->actingAs($user);
+
+        $this->travelTo('2026-03-06 12:00:00 UTC');
+        $this->get('/')->assertSeeInOrder(['Streak', '>5<', 'Best', '>5<'], false);
+
+        $this->travelTo('2026-03-07 12:00:00 UTC');
+        $this->get('/')->assertSeeInOrder(['Streak', '>0<', 'Best', '>5<'], false);
+    }
+
     public function test_today_uses_at_most_8_queries_no_matter_how_many_habits(): void
     {
         // Con la sesión en la base, como en la aplicación, para contar también sus consultas.

@@ -17,6 +17,14 @@ final class Timeline
         ksort($this->frequencies);
     }
 
+    /**
+     * El primer día del hábito.
+     */
+    public function start(): ?string
+    {
+        return array_key_first($this->frequencies);
+    }
+
     public function isDue(string $date): bool
     {
         $current = null;

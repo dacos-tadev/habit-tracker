@@ -238,8 +238,15 @@ button.icon {
     background: var(--surface);
 }
 
-.habit h2 {
+.about {
     min-width: 0;
+}
+
+.streak {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Sin marcar es un círculo vacío; marcado, relleno y con el signo: no depende solo del color. */

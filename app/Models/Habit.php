@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Frequency;
+use App\Domain\Streaks;
 use App\Domain\Timeline;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -38,6 +39,14 @@ class Habit extends Model
         return new Timeline($this->frequencies
             ->mapWithKeys(fn (HabitFrequency $row) => [$row->effective_from => new Frequency($row->weekdays)])
             ->all());
+    }
+
+    /**
+     * @param  list<string>  $doneDates
+     */
+    public function streaks(array $doneDates, string $today): Streaks
+    {
+        return Streaks::of($this->timeline(), $doneDates, $today);
     }
 
     public function markDone(string $date): void

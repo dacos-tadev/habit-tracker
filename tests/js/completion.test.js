@@ -14,6 +14,9 @@ function button(pressed = 'false') {
     });
 }
 
+/** La respuesta a un guardado correcto. */
+const saved = (current = 1, best = 1) => ({ ok: true, json: async () => ({ current, best }) });
+
 /** Una petición que no responde hasta que el test quiera. */
 function pending() {
     /** @type {string[]} */
@@ -36,7 +39,7 @@ test('the button changes before the server answers', async () => {
     const done = toggle(target, server.send, () => {});
 
     assert.equal(target.getAttribute('aria-pressed'), 'true');
-    server.respond({ ok: true });
+    server.respond(saved());
     await done;
     assert.equal(target.getAttribute('aria-pressed'), 'true');
     assert.deepEqual(server.methods, ['PUT']);
@@ -48,11 +51,20 @@ test('a second tap while saving does not undo the first one', async () => {
 
     const first = toggle(target, server.send, () => {});
     await toggle(target, server.send, () => {});
-    server.respond({ ok: true });
+    server.respond(saved());
     await first;
 
     assert.equal(target.getAttribute('aria-pressed'), 'true');
     assert.deepEqual(server.methods, ['PUT']);
+});
+
+test('the new streaks are handed to the card once saved', async () => {
+    /** @type {unknown[]} */
+    const shown = [];
+
+    await toggle(button(), async () => /** @type {any} */ (saved(6, 9)), () => {}, (streaks) => shown.push(streaks));
+
+    assert.deepEqual(shown, [{ current: 6, best: 9 }]);
 });
 
 test('a marked habit is unmarked with a DELETE', async () => {
@@ -60,7 +72,7 @@ test('a marked habit is unmarked with a DELETE', async () => {
     const server = pending();
 
     const done = toggle(target, server.send, () => {});
-    server.respond({ ok: true });
+    server.respond(saved());
     await done;
 
     assert.equal(target.getAttribute('aria-pressed'), 'false');

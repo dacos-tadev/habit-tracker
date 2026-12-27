@@ -5,22 +5,32 @@ namespace App\Http\Controllers;
 use App\Models\Habit;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
 
 class CompletionController
 {
-    public function store(#[CurrentUser] User $user, string $habit, string $date): Response
+    public function store(#[CurrentUser] User $user, string $habit, string $date): JsonResponse
     {
-        $this->markable($user, $habit, $date)->markDone($date);
+        $habit = $this->markable($user, $habit, $date);
+        $habit->markDone($date);
 
-        return response()->noContent();
+        return $this->streaks($habit, $date);
     }
 
-    public function destroy(#[CurrentUser] User $user, string $habit, string $date): Response
+    public function destroy(#[CurrentUser] User $user, string $habit, string $date): JsonResponse
     {
-        $this->markable($user, $habit, $date)->markNotDone($date);
+        $habit = $this->markable($user, $habit, $date);
+        $habit->markNotDone($date);
 
-        return response()->noContent();
+        return $this->streaks($habit, $date);
+    }
+
+    private function streaks(Habit $habit, string $today): JsonResponse
+    {
+        /** @var list<string> $done */
+        $done = $habit->completions()->pluck('date')->all();
+
+        return response()->json($habit->streaks($done, $today));
     }
 
     /**

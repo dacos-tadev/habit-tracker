@@ -4,8 +4,17 @@ import { send } from './request.js';
 const alert = /** @type {HTMLElement} */ (document.querySelector('[data-alert]'));
 
 for (const button of document.querySelectorAll('button[data-url]')) {
+    const card = /** @type {HTMLElement} */ (button.closest('.habit'));
     button.addEventListener('click', () =>
-        toggle(/** @type {HTMLElement} */ (button), send, (message) => (alert.textContent = message)),
+        toggle(
+            /** @type {HTMLElement} */ (button),
+            send,
+            (message) => (alert.textContent = message),
+            ({ current, best }) => {
+                /** @type {HTMLElement} */ (card.querySelector('[data-current]')).textContent = String(current);
+                /** @type {HTMLElement} */ (card.querySelector('[data-best]')).textContent = String(best);
+            },
+        ),
     );
 }
 

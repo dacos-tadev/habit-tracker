@@ -6,8 +6,9 @@ const FAILED = 'Could not save. Check your connection and try again.';
  * @param {HTMLElement} button
  * @param {(method: 'PUT' | 'DELETE', url: string) => Promise<Response>} send
  * @param {(message: string) => void} report
+ * @param {(streaks: { current: number, best: number }) => void} [show]
  */
-export async function toggle(button, send, report) {
+export async function toggle(button, send, report, show = () => {}) {
     // Un doble toque con la wifi lenta no deshace la marca.
     if (button.getAttribute('aria-busy') === 'true') return;
 
@@ -20,6 +21,7 @@ export async function toggle(button, send, report) {
     try {
         const response = await send(before ? 'DELETE' : 'PUT', /** @type {string} */ (button.dataset.url));
         if (response.ok) {
+            show(await response.json());
             button.removeAttribute('aria-busy');
             return;
         }

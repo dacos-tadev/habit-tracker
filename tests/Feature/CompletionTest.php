@@ -72,6 +72,31 @@ class CompletionTest extends TestCase
         $this->putJson($this->url($today))->assertSuccessful();
     }
 
+    public function test_marking_and_unmarking_answer_with_the_new_streaks(): void
+    {
+        $this->putJson($this->url())->assertExactJson(['current' => 1, 'best' => 1]);
+        $this->travel(1)->days();
+        $this->putJson($this->url('2026-03-11'))->assertExactJson(['current' => 2, 'best' => 2]);
+
+        $this->deleteJson($this->url('2026-03-11'))->assertExactJson(['current' => 1, 'best' => 1]);
+    }
+
+    // Madrid cambia la hora el 29 de marzo (23 horas) y el 25 de octubre (25 horas).
+    #[TestWith(['2026-03-28', '2026-03-28 22:30', '2026-03-29 21:30', '2026-03-30 21:30'])]
+    #[TestWith(['2026-10-24', '2026-10-24 21:30', '2026-10-25 22:30', '2026-10-26 22:30'])]
+    public function test_the_day_still_changes_at_local_midnight_when_the_clocks_change(string $first, string ...$lateEvenings): void
+    {
+        $this->travelTo("$first 12:00:00 UTC");
+        $habit = $this->user->addHabit('Walk');
+
+        foreach ($lateEvenings as $index => $utc) {
+            $this->travelTo("$utc:00 UTC");
+            $today = $this->user->today();
+            $this->putJson("/habits/{$habit->id}/completions/$today")
+                ->assertExactJson(['current' => $index + 1, 'best' => $index + 1]);
+        }
+    }
+
     public function test_an_old_completion_cannot_be_removed(): void
     {
         $this->putJson($this->url());
