@@ -68,3 +68,9 @@ D: Repartimos la barra y la tarjeta en filas con flex-wrap, en lugar de añadir 
 C: Con flex-basis y flex-wrap, un elemento baja a otra fila cuando no cabe el ancho que pide.
 E: Di por ajeno al ticket anterior un desbordamiento que en parte empeoraba; la lección es comparar antes y después cada elemento.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-27 · verify · Sprint 2, segunda pasada
+D: Probamos la pestaña de ayer también cruzando una medianoche real en Karachi, en lugar de fiarnos solo del reloj simulado.
+C: Laravel 13 no pide el token CSRF cuando el navegador declara el mismo origen, cosa que no hace por HTTP en la wifi.
+E: Lancé un test que vacía la base de pruebas con el servidor temporal en uso; la lección es terminar antes las pruebas en vivo.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
