@@ -1,19 +1,16 @@
 # Estado del proyecto
 
-- **Fase:** VERIFY del Sprint 2 (2026-12-27), primer ciclo: FALLA.
-- **Hecho:** Sprint 1 y tickets 04 a 08. Informe en `docs/verify/sprint-2.md`.
-- **Siguiente paso:** BUILD para arreglar el único fallo, y después VERIFY otra vez.
-
-## El fallo
-
-Un nombre largo sin espacios saca el botón de marcar de la pantalla: a 390 px desde unos 28 caracteres y a 320 px desde 20. Ticket propuesto en el informe, criterio 1.
+- **Fase:** BUILD del Sprint 2, segunda vuelta, cerrada (2026-12-27).
+- **Hecho:** Sprint 1, tickets 04 a 08 y el 24, que arregla el único fallo de VERIFY. Revisión en `.workflow/review/sprint-2.md`.
+- **Siguiente paso:** VERIFY del Sprint 2 otra vez, empezando por el criterio 1. Además de las cuatro comprobaciones, `sh tests/browser/long-name.sh`.
 
 ## Pendiente de que decida Diego
 
-- Si un nombre así queda fuera del criterio 1, en lugar de arreglarlo.
+- Aprobar `agent-browser` en `docs/PROJECT.md`: lo usa la comprobación del nombre largo.
 - Con el correo caído, al volver a entrar la pantalla afirma haber enviado el enlace. Puede ir con el ticket 21.
 - `tsc` no revisa `scripts/perf.js`: pide `@types/node`.
 - Borrar `backups/habit_tracker_test-2026-12-27_170446Z.sql`, copia de VERIFY con datos reales.
+- Con la letra al doble de tamaño y 320 px, Today mide 463 px de ancho. Sin investigar.
 
 ## Riesgo
 
@@ -29,6 +26,7 @@ El p95 de Today dio 799, 779 y 781 ms con límite 800. El Sprint 3 puede pasarse
 
 - La IA no puede leer ni escribir `.env` ni `.env.example`.
 - La base real es la de uso diario. Copiar con `docker compose exec mysql db-backup` antes de migrar.
+- `docker` y `git commit` ya no piden confirmación (user settings, pedido por Diego).
 - Tests como `root`, Apache como `www-data`: un fallo solo web puede ser de permisos.
 - `eslint .` también revisa los `.js` de `docs/`.
 - En el navegador automatizado, no usar contraseñas filtradas como `password`.

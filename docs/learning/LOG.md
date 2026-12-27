@@ -56,3 +56,9 @@ D: Probamos las pantallas contra un servidor temporal con la base de tests, en l
 C: Un texto largo sin espacios no se parte solo en una línea, así que puede ensanchar la tarjeta y sacar el botón de la pantalla.
 E: Un primer 404 salió de un hábito inexistente y no probaba nada; la lección es confirmar que el recurso ajeno existe antes de pedirlo.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-27 · build · Sprint 2, segunda vuelta
+D: Partimos los nombres largos solo dentro de la tarjeta, en lugar de en toda la página, porque con letra grande trocearía los títulos.
+C: La propiedad overflow-wrap con break-word parte la palabra al pintar, pero no reduce el ancho mínimo que calcula el diseño.
+E: El script de comprobación podía seguir llegando a la base real por DB_URL; la lección es anular todas las vías de conexión.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE

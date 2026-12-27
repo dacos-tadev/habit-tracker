@@ -19,4 +19,18 @@ Rango revisado: `fase-verify.2..HEAD` (tickets 04 a 08). Se pasaron `deslop`, qu
 | Menor | `tsconfig.json` | `tsc` no revisa `scripts/perf.js` ni `tests/js`. | Pendiente desde el sprint 1: incluirlos pide `@types/node`, que tiene que aprobar Diego. |
 | Menor | `app/Http/Controllers/TodayController.php` | La agrupación de marcas encajaría mejor en `Completion`. | Sin cambios. |
 
+## Segunda vuelta: ticket 24
+
+Rango revisado: `fase-verify.3..HEAD`, el arreglo del fallo que encontró VERIFY. Se pasaron `deslop`, que no cambió nada, `thermo-nuclear-code-quality-review`, sin bloqueantes, y `/code-review high` sobre `fase-verify.3..1ce17ce`, sin fallos de corrección. Las dos correcciones de esta última revisión son posteriores a ese commit y no se han vuelto a revisar; la comprobación de navegador pasa con ellas.
+
+| Severidad | Fichero y línea | Hallazgo | Qué se hizo |
+|---|---|---|---|
+| Menor de calidad | `public/css/app.css` | `min-width: 0` ya no hacía nada junto a `overflow-wrap: anywhere`. | Quitado. |
+| Menor de calidad | `tests/browser/long-name.sh` | La comprobación arrancaba Laravel con acceso a la base real. | Corregido: se anula el servidor de la base de datos. |
+| Nit | `tests/browser/long-name.sh` | Anular solo `DB_HOST` no bastaba si `.env` definía `DB_URL`. | Corregido: también se vacía `DB_URL`. |
+| Nit | `tests/browser/long-name.sh` | Ejecutado desde otra carpeta, dejaba el HTML generado sin ignorar. | Corregido: el script va a la raíz del proyecto. |
+| Nit | `tests/browser/long-name.sh` | `agent-browser` no está entre las herramientas aprobadas de `docs/PROJECT.md`. | Pendiente de que decida Diego. |
+| Menor | `tests/browser/long-name.php` | Repite los datos que pasa `TodayController` y `npm run test` no lo ejecuta. | Sin cambios. |
+| Menor | `resources/views/today.blade.php` | Con la letra al doble de tamaño y 320 px, la página mide 463 px. No lo causa este ticket. | Pendiente, sin investigar. |
+
 Important abiertos: 0
