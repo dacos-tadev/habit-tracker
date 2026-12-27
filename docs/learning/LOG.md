@@ -44,3 +44,9 @@ D: Comparamos la configuración efectiva antes y después de recortar config/, e
 C: Un dato guardado en la sesión desaparece al salir, así que no sirve para recordar algo que pertenece a la cuenta.
 E: Con el correo caído, al volver a entrar la pantalla afirma haber enviado el enlace; la lección es probar también salir y volver.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-27 · build · Sprint 2
+D: Los días que tocaban los recorre Timeline en una sola operación, en lugar de preguntar día a día desde las rachas, para que rachas y datos de ejemplo compartan la regla.
+C: El modo de colores forzados sustituye los colores de la página, así que ocultar un dibujo haciéndolo transparente deja de funcionar.
+E: Se hizo un commit con un test inestable en rojo por encadenar órdenes con punto y coma; la lección es confirmar solo si la comprobación termina bien.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
