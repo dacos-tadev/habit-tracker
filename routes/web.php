@@ -11,6 +11,7 @@ Route::middleware(['auth', 'verified', 'cache.headers:no_store'])->group(functio
     Route::get('/habits', [HabitController::class, 'index'])->name('habits.index');
     Route::post('/habits', [HabitController::class, 'store'])->name('habits.store');
     Route::get('/habits/{habit}', [HabitController::class, 'show'])->whereNumber('habit')->name('habits.show');
+    Route::put('/habits/{habit}', [HabitController::class, 'update'])->whereNumber('habit')->name('habits.update');
 
     Route::controller(CompletionController::class)
         ->prefix('habits/{habit}/completions/{date}')

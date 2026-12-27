@@ -120,7 +120,7 @@ class CompletionTest extends TestCase
     #[TestWith(['2026-12-32', 422])] // no existe
     public function test_only_the_due_days_of_the_last_week_can_be_corrected(string $date, int $status): void
     {
-        $habit = $this->user->addHabit('Work', new Frequency(1 | 2 | 4 | 8 | 16), '2026-03-01');
+        $habit = $this->user->addHabit('Work', new Frequency([1, 2, 3, 4, 5]), '2026-03-01');
 
         $this->putJson("/habits/{$habit->id}/completions/$date")->assertStatus($status);
 

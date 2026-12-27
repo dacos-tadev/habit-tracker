@@ -19,6 +19,14 @@ final class Timeline
     }
 
     /**
+     * La última frecuencia guardada, aunque empiece mañana: la que enseña el formulario.
+     */
+    public function latest(): ?Frequency
+    {
+        return $this->frequencies[array_key_last($this->frequencies)] ?? null;
+    }
+
+    /**
      * El día en que empieza el hábito: antes no existía.
      */
     public function firstDay(): ?string

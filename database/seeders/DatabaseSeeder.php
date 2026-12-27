@@ -26,14 +26,14 @@ class DatabaseSeeder extends Seeder
         $demoPassword = $this->password('demo.password', 'DEMO_PASSWORD');
         $perfPassword = $this->password('demo.perf_password', 'PERF_PASSWORD');
 
-        $daily = Frequency::DAILY;
+        $daily = Frequency::EVERY_DAY;
         $this->account('demo@example.com', $demoPassword, months: 6, habits: [
             // [nombre, días, porcentaje de cumplimiento, días seguidos hasta ayer]
             ['Read 20 pages', $daily, 85, 12],
             ['Morning walk', $daily, 75, 4],
-            ['Gym', 1 | 4 | 16, 80, 0],
+            ['Gym', [1, 3, 5], 80, 0],
             ['Meditate', $daily, 60, 0],
-            ['Plan the week', 64, 90, 0],
+            ['Plan the week', [7], 90, 0],
         ]);
 
         $this->account('perf@example.com', $perfPassword, months: 36, habits: array_map(
@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * @param  list<array{string, int, int, int}>  $habits
+     * @param  list<array{string, list<int>, int, int}>  $habits
      */
     private function account(string $email, string $password, int $months, array $habits): void
     {
@@ -75,8 +75,8 @@ class DatabaseSeeder extends Seeder
             $yesterday = $today->subDay()->toDateString();
             $completions = [];
 
-            foreach ($habits as [$name, $weekdays, $rate, $run]) {
-                $habit = $user->addHabit($name, new Frequency($weekdays), $start);
+            foreach ($habits as [$name, $days, $rate, $run]) {
+                $habit = $user->addHabit($name, new Frequency($days), $start);
 
                 // Hasta ayer: hoy queda por marcar.
                 foreach ($habit->timeline()->dueDates($yesterday) as $date) {

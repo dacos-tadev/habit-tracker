@@ -14,7 +14,7 @@ class CalendarTest extends TestCase
     /** Lunes y miércoles desde el lunes 9 de marzo de 2026. */
     private function timeline(): Timeline
     {
-        return new Timeline(['2026-03-09' => new Frequency(1 | 4)]);
+        return new Timeline(['2026-03-09' => new Frequency([1, 3])]);
     }
 
     #[TestWith(['2026-03-04', DayState::Off])] // miércoles anterior a crearlo
@@ -40,7 +40,7 @@ class CalendarTest extends TestCase
 
     public function test_it_has_every_day_of_the_month(): void
     {
-        $calendar = Calendar::of(new Timeline(['2028-01-01' => new Frequency(127)]), [], '2028-03-01', '2028-02');
+        $calendar = Calendar::of(new Timeline(['2028-01-01' => new Frequency(Frequency::EVERY_DAY)]), [], '2028-03-01', '2028-02');
 
         $this->assertSame('2028-02-01', array_key_first($calendar->days));
         $this->assertSame('2028-02-29', array_key_last($calendar->days));
@@ -60,7 +60,7 @@ class CalendarTest extends TestCase
     #[TestWith([['2026-01'], '2026-03', '2026-02', null])] // ?month[]=
     public function test_the_month_shown_and_its_neighbours(mixed $asked, string $month, ?string $previous, ?string $next): void
     {
-        $timeline = new Timeline(['2025-11-20' => new Frequency(127)]);
+        $timeline = new Timeline(['2025-11-20' => new Frequency(Frequency::EVERY_DAY)]);
 
         $calendar = Calendar::of($timeline, [], '2026-03-16', $asked);
 

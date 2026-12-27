@@ -16,7 +16,7 @@ class StreaksTest extends TestCase
     #[DataProvider('dailyCases')]
     public function test_a_daily_habit(string $start, array $done, string $today, int $current, int $best): void
     {
-        $streaks = Streaks::of(new Timeline([$start => new Frequency(Frequency::DAILY)]), $done, $today);
+        $streaks = Streaks::of(new Timeline([$start => new Frequency(Frequency::EVERY_DAY)]), $done, $today);
 
         $this->assertSame([$current, $best], [$streaks->current, $streaks->best]);
     }
@@ -48,7 +48,7 @@ class StreaksTest extends TestCase
     // Sin base de datos: solo el cálculo, que se repite en cada carga de Today.
     public function test_the_streaks_of_20_habits_with_3_years_take_at_most_100_ms(): void
     {
-        $timeline = new Timeline(['2023-03-10' => new Frequency(Frequency::DAILY)]);
+        $timeline = new Timeline(['2023-03-10' => new Frequency(Frequency::EVERY_DAY)]);
         $done = iterator_to_array($timeline->dueDates('2026-03-10'), false);
 
         $start = hrtime(true);
@@ -64,7 +64,7 @@ class StreaksTest extends TestCase
     public function test_days_off_neither_add_nor_break(): void
     {
         // Lunes y miércoles; el martes marcado no suma.
-        $timeline = new Timeline(['2026-03-09' => new Frequency(1 | 4)]);
+        $timeline = new Timeline(['2026-03-09' => new Frequency([1, 3])]);
 
         $streaks = Streaks::of($timeline, ['2026-03-09', '2026-03-10', '2026-03-11', '2026-03-16'], '2026-03-17');
 

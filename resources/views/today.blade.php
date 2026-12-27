@@ -15,10 +15,17 @@
     <main data-today="{{ $today }}" data-timezone="{{ $timezone }}">
         @if ($cards->isNotEmpty())
             <ul class="habits">
-                @foreach ($cards as ['habit' => $habit, 'done' => $done, 'streaks' => $streaks])
+                @foreach ($cards as ['habit' => $habit, 'done' => $done, 'streaks' => $streaks, 'frequency' => $frequency])
+                    {{-- Un guardado rechazado vuelve con la tarjeta abierta, para leer el motivo. --}}
+                    @php($open = $errors->getBag("habit{$habit->id}")->any())
                     <li class="habit">
                         <div class="about">
-                            <h2><a href="{{ route('habits.show', $habit, false) }}">{{ $habit->name }}</a></h2>
+                            <h2>
+                                <button type="button" class="expand" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="edit-{{ $habit->id }}">
+                                    <span>{{ $habit->name }}</span>
+                                    <x-icon name="chevron-down" />
+                                </button>
+                            </h2>
                             <p class="streak" aria-live="polite" aria-atomic="true">
                                 Streak <span data-current>{{ $streaks->current }}</span>
                                 · Best <span data-best>{{ $streaks->best }}</span>
@@ -34,6 +41,10 @@
                             <x-icon name="check" />
                         </button>
                         <p class="card-alert" role="alert" data-alert></p>
+                        <div class="quick-edit" id="edit-{{ $habit->id }}" @if (! $open) hidden @endif>
+                            <x-habit-edit :habit="$habit" :frequency="$frequency" />
+                            <a href="{{ route('habits.show', $habit, false) }}">History</a>
+                        </div>
                     </li>
                 @endforeach
             </ul>

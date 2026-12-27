@@ -23,12 +23,14 @@ check() {
     agent-browser --session "$session" set viewport "$1" 844 > /dev/null
     result=$(agent-browser --session "$session" eval "(() => {
         document.documentElement.style.fontSize = '$2px';
-        const title = document.querySelector('.habit h2 a');
+        const title = document.querySelector('.habit h2 span');
+        // La tarjeta se mide con la edición rápida abierta.
+        document.querySelector('.quick-edit').hidden = false;
         title.textContent = '$3' || 'W'.repeat(100);
         document.querySelector('.card-alert').textContent = 'The server did not respond. Reload the page to check if the change was saved.';
         const width = document.documentElement.clientWidth;
         const scroll = document.documentElement.scrollWidth;
-        const out = ['.habit h2', '.streak', '.card-alert', 'button.check', 'a.icon', 'button.icon', 'button.quiet'].filter((selector) => {
+        const out = ['.habit h2', '.streak', '.card-alert', '.quick-edit input[type=text]', '.days', '.quick-edit button', '.quick-edit a', 'button.check', 'a.icon', 'button.icon', 'button.quiet'].filter((selector) => {
             const box = document.querySelector(selector).getBoundingClientRect();
             return box.width === 0 || box.left < 0 || box.right > width;
         });

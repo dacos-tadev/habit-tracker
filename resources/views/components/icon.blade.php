@@ -9,6 +9,9 @@
             <path d="M5 12h14" />
             <path d="M12 5v14" />
             @break
+        @case('chevron-down')
+            <path d="m6 9 6 6 6-6" />
+            @break
         @case('chevron-left')
             <path d="m15 18-6-6 6-6" />
             @break

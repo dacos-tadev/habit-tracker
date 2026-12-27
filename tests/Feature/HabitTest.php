@@ -35,7 +35,7 @@ class HabitTest extends TestCase
         $this->assertDatabaseHas('habit_frequencies', [
             'habit_id' => $user->habits()->sole()->id,
             'effective_from' => '2026-03-11',
-            'weekdays' => Frequency::DAILY,
+            'weekdays' => (new Frequency(Frequency::EVERY_DAY))->bits(),
         ]);
     }
 

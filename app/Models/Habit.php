@@ -37,7 +37,7 @@ class Habit extends Model
     public function timeline(): Timeline
     {
         return new Timeline($this->frequencies
-            ->mapWithKeys(fn (HabitFrequency $row) => [$row->effective_from => new Frequency($row->weekdays)])
+            ->mapWithKeys(fn (HabitFrequency $row) => [$row->effective_from => Frequency::fromBits($row->weekdays)])
             ->all());
     }
 
@@ -64,14 +64,46 @@ class Habit extends Model
     }
 
     /**
-     * Comprobación y escritura van en una transacción que bloquea la fila del hábito: otra
-     * petición no puede cambiar la frecuencia entre las dos.
+     * La frecuencia nueva vale desde hoy, o desde mañana si hoy está marcado, y el pasado no se
+     * toca. Antes se borra lo que hubiera desde ese día y no se guarda una igual a la vigente: así,
+     * deshacer un cambio el mismo día deja el historial como estaba.
      */
-    private function writeIfMarkable(string $date, string $today, Closure $write): bool
+    public function changeFrequency(Frequency $frequency, string $today): void
     {
-        return DB::transaction(function () use ($date, $today, $write) {
+        $this->locked(function () use ($frequency, $today) {
+            $from = $this->completions()->where('date', $today)->exists()
+                ? gmdate('Y-m-d', strtotime("$today UTC") + 86400)
+                : $today;
+            $this->frequencies()->where('effective_from', '>=', $from)->delete();
+
+            if ($this->frequencies()->orderByDesc('effective_from')->first()?->weekdays !== $frequency->bits()) {
+                $this->frequencies()->create(['effective_from' => $from, 'weekdays' => $frequency->bits()]);
+            }
+            $this->unsetRelation('frequencies');
+        });
+    }
+
+    /**
+     * Cada escritura va en una transacción que bloquea la fila del hábito: otra petición no puede
+     * cambiar la frecuencia entre lo que se comprueba y lo que se guarda.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $write
+     * @return T
+     */
+    private function locked(Closure $write): mixed
+    {
+        return DB::transaction(function () use ($write) {
             $this->newQuery()->whereKey($this->id)->lockForUpdate()->first();
 
+            return $write();
+        });
+    }
+
+    private function writeIfMarkable(string $date, string $today, Closure $write): bool
+    {
+        return $this->locked(function () use ($date, $today, $write) {
             if (! in_array($date, $this->load('frequencies')->timeline()->markableDates($today), true)) {
                 return false;
             }

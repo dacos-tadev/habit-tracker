@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Calendar;
+use App\Domain\Frequency;
 use App\Models\Completion;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -24,12 +25,15 @@ class HabitController
         $today = $user->today();
         $done = Completion::datesByHabit([$model->id])[$model->id] ?? [];
 
+        $timeline = $model->timeline();
+
         return view('habit', [
             'habit' => $model,
+            'frequency' => $timeline->latest(),
             'today' => $today,
             'timezone' => $user->timezone,
             'streaks' => $model->streaks($done, $today),
-            'calendar' => Calendar::of($model->timeline(), $done, $today, $request->query('month')),
+            'calendar' => Calendar::of($timeline, $done, $today, $request->query('month')),
             'hasCompletions' => $done !== [],
         ]);
     }
@@ -41,5 +45,22 @@ class HabitController
         $user->addHabit($data['name']);
 
         return to_route('today');
+    }
+
+    public function update(Request $request, #[CurrentUser] User $user, string $habit): RedirectResponse
+    {
+        $model = $user->habits()->findOrFail($habit);
+
+        // Los errores van en una bolsa propia del hábito: se enseñan en su tarjeta, no en la de otro.
+        $data = $request->validateWithBag("habit{$model->id}", [
+            'habit_name' => ['required', 'string', 'max:100'],
+            'days' => ['required', 'array'],
+            'days.*' => ['integer', 'between:1,7'],
+        ], ['days.required' => 'Choose at least one day.'], ['habit_name' => 'name', 'days.*' => 'day']);
+
+        $model->update(['name' => $data['habit_name']]);
+        $model->changeFrequency(new Frequency(array_map(intval(...), $data['days'])), $user->today());
+
+        return back();
     }
 }

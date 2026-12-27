@@ -108,7 +108,7 @@ class HabitPageTest extends TestCase
 
     public function test_the_days_off_cannot_be_tapped(): void
     {
-        $habit = $this->user->addHabit('Gym', new Frequency(1), '2026-03-02'); // solo lunes
+        $habit = $this->user->addHabit('Gym', new Frequency([1]), '2026-03-02'); // solo lunes
 
         $this->get("/habits/{$habit->id}")
             ->assertSee('/completions/2026-03-09', false)

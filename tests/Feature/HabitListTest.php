@@ -15,7 +15,7 @@ class HabitListTest extends TestCase
     {
         $this->travelTo('2026-03-10 12:00:00 UTC'); // martes
         $user = User::factory()->create();
-        $monday = $user->addHabit('Zumba', new Frequency(1));
+        $monday = $user->addHabit('Zumba', new Frequency([1]));
         $daily = $user->addHabit('Aikido');
 
         $this->actingAs($user)->get('/habits')->assertOk()->assertSeeInOrder([

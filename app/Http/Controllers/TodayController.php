@@ -27,6 +27,7 @@ class TodayController
 
                     return [
                         'habit' => $habit,
+                        'frequency' => $habit->timeline()->latest(),
                         'done' => in_array($today, $dates, true),
                         'streaks' => $habit->streaks($dates, $today),
                     ];

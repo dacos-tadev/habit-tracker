@@ -105,5 +105,11 @@
                 <p class="note" data-nothing>Nothing marked yet.</p>
             @endunless
         </section>
+
+        @php($failed = $errors->getBag("habit{$habit->id}")->any())
+        <details class="edit" @if ($failed) open @endif>
+            <summary>Edit habit</summary>
+            <x-habit-edit :habit="$habit" :frequency="$frequency" />
+        </details>
     </main>
 </x-layout>

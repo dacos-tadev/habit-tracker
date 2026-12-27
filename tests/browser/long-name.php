@@ -5,6 +5,7 @@
  * No lee ni escribe en la base de datos. Lo usa long-name.sh.
  */
 
+use App\Domain\Frequency;
 use App\Domain\Streaks;
 use App\Models\Habit;
 use Illuminate\Contracts\Console\Kernel;
@@ -20,7 +21,7 @@ view()->share('errors', new ViewErrorBag);
 $habit = (new Habit)->forceFill(['id' => 1, 'name' => str_repeat('W', 100)]);
 
 $html = view('today', [
-    'cards' => collect([['habit' => $habit, 'done' => false, 'streaks' => new Streaks(1234, 1234)]]),
+    'cards' => collect([['habit' => $habit, 'done' => false, 'frequency' => new Frequency(Frequency::EVERY_DAY), 'streaks' => new Streaks(1234, 1234)]]),
     'hasHabits' => true,
     'today' => '2026-01-01',
     'timezone' => 'Europe/Madrid',

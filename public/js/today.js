@@ -16,6 +16,15 @@ for (const button of document.querySelectorAll('button[data-url]')) {
     );
 }
 
+// La edición rápida se despliega dentro de su tarjeta.
+for (const opener of document.querySelectorAll('button[aria-controls]')) {
+    const panel = /** @type {HTMLElement} */ (document.getElementById(opener.getAttribute('aria-controls') ?? ''));
+    opener.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        opener.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+}
+
 for (const opener of document.querySelectorAll('[data-open]')) {
     const dialog = /** @type {HTMLDialogElement} */ (document.getElementById(opener.getAttribute('data-open') ?? ''));
     opener.addEventListener('click', () => dialog.showModal());
