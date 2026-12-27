@@ -74,3 +74,9 @@ D: Probamos la pestaña de ayer también cruzando una medianoche real en Karachi
 C: Laravel 13 no pide el token CSRF cuando el navegador declara el mismo origen, cosa que no hace por HTTP en la wifi.
 E: Lancé un test que vacía la base de pruebas con el servidor temporal en uso; la lección es terminar antes las pruebas en vivo.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-27 · build · Sprint 3
+D: Desplegamos la edición rápida con un botón y un panel, en lugar de details, para no meter el botón de marcar dentro.
+C: Un atributo autofocus desplaza la página hasta el campo, así que un error lejano deja de pasar desapercibido.
+E: Guardar solo el nombre adelantaba los días programados para mañana; la lección es probar el formulario sin cambiar nada.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
