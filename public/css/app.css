@@ -198,3 +198,125 @@ button.quiet {
     margin: 0.5rem 0 0;
     color: var(--muted);
 }
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+}
+
+button.icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.habits {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.habit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1rem 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.habit h2 {
+    min-width: 0;
+}
+
+/* Sin marcar es un círculo vacío; marcado, relleno y con el signo: no depende solo del color. */
+button.check {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3rem;
+    padding: 0;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: transparent;
+    transition:
+        transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 140ms ease,
+        border-color 140ms ease;
+}
+
+button.check[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+/* En modo de colores forzados el relleno desaparece: el signo tiene que seguir viéndose. */
+@media (forced-colors: active) {
+    button.check[aria-pressed='true'] {
+        color: ButtonText;
+    }
+}
+
+dialog {
+    width: min(24rem, calc(100% - 2.5rem));
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+}
+
+dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+dialog h2 {
+    margin-bottom: 1rem;
+}
+
+dialog form + form {
+    margin-top: 0.75rem;
+}
+
+.empty button {
+    margin-top: 1.5rem;
+}
+
+.toast {
+    position: fixed;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    width: min(30rem, calc(100% - 2rem));
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--danger);
+    transform: translateX(-50%);
+}
+
+.toast:empty {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button.check {
+        transition: none;
+    }
+}

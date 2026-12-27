@@ -1,12 +1,57 @@
-<x-layout title="Today">
+<x-layout title="Today" script="/js/today.js">
     <header class="topbar">
         <h1>Today</h1>
-        <x-logout />
-    </header>
-    <main>
-        <div class="empty">
-            <h2>No habits yet</h2>
-            <p>Your habits for today will show up here.</p>
+        <div class="actions">
+            <button type="button" class="icon" data-open="new-habit" aria-label="New habit" aria-haspopup="dialog">
+                <x-icon name="plus" />
+            </button>
+            <x-logout />
         </div>
+    </header>
+
+    <main>
+        @if ($habits->isNotEmpty())
+            <ul class="habits">
+                @foreach ($habits as $habit)
+                    <li class="habit">
+                        <h2>{{ $habit->name }}</h2>
+                        <button
+                            type="button"
+                            class="check"
+                            aria-label="Done: {{ $habit->name }}"
+                            aria-pressed="{{ $habit->completions->isNotEmpty() ? 'true' : 'false' }}"
+                            data-url="{{ route('completions.store', [$habit, $today], false) }}"
+                        >
+                            <x-icon name="check" />
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            <div class="empty">
+                @if ($hasHabits)
+                    <h2>Nothing due today</h2>
+                    <p>Your habits will show up on their days.</p>
+                @else
+                    <h2>No habits yet</h2>
+                    <p>Add one and check it off each day.</p>
+                    <button type="button" data-open="new-habit" aria-haspopup="dialog">Add your first habit</button>
+                @endif
+            </div>
+        @endif
     </main>
+
+    <dialog id="new-habit" aria-labelledby="new-habit-title" @if ($errors->has('name')) data-autoopen @endif>
+        <h2 id="new-habit-title">New habit</h2>
+        <form method="post" action="{{ route('habits.store') }}" data-busy="Adding…">
+            @csrf
+            <x-field name="name" label="Name" maxlength="100" autocomplete="off" />
+            <button type="submit">Add habit</button>
+        </form>
+        <form method="dialog">
+            <button class="quiet">Cancel</button>
+        </form>
+    </dialog>
+
+    <p class="toast" role="alert" data-alert></p>
 </x-layout>
