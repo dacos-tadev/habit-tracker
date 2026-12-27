@@ -40,4 +40,23 @@ class TimelineTest extends TestCase
         $this->assertSame([], iterator_to_array($timeline->dueDates('2026-03-08'), false));
         $this->assertSame([], iterator_to_array((new Timeline([]))->dueDates('2026-03-20'), false));
     }
+
+    /**
+     * @param  list<string>  $due
+     */
+    #[TestWith(['2026-03-01', '2026-03-11', ['2026-03-09', '2026-03-11']])] // empieza antes del primer día
+    #[TestWith(['2026-03-16', '2026-03-20', ['2026-03-16', '2026-03-18', '2026-03-20']])] // justo en el cambio
+    #[TestWith(['2026-03-17', '2026-03-23', ['2026-03-18', '2026-03-20', '2026-03-23']])] // después del cambio
+    #[TestWith(['2026-03-11', '2026-03-16', ['2026-03-11', '2026-03-16']])] // lo cruza
+    #[TestWith(['2026-03-01', '2026-03-08', []])] // todo antes del primer día
+    #[TestWith(['2026-03-20', '2026-03-09', []])] // al revés
+    public function test_the_due_dates_of_a_range(string $from, string $until, array $due): void
+    {
+        $timeline = new Timeline([
+            '2026-03-09' => new Frequency(1 | 4),
+            '2026-03-16' => new Frequency(1 | 4 | 16),
+        ]);
+
+        $this->assertSame($due, iterator_to_array($timeline->dueDates($until, $from), false));
+    }
 }

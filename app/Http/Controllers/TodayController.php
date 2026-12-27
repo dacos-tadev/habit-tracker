@@ -14,12 +14,7 @@ class TodayController
     {
         $today = $user->today();
         $habits = $user->habits()->with('frequencies')->orderBy('id')->get();
-        // Una sola consulta para todas las marcas, sin un modelo por cada una y agrupadas a mano:
-        // con años de historial, las colecciones de Laravel se notan.
-        $done = [];
-        foreach (Completion::query()->whereIn('habit_id', $habits->modelKeys())->toBase()->get(['habit_id', 'date']) as $row) {
-            $done[$row->habit_id][] = $row->date;
-        }
+        $done = Completion::datesByHabit($habits->modelKeys());
 
         return view('today', [
             'today' => $today,

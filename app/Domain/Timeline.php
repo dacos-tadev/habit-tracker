@@ -2,8 +2,6 @@
 
 namespace App\Domain;
 
-use DateTimeImmutable;
-
 /**
  * La única definición de si un hábito toca un día. Las fechas son 'Y-m-d', sin hora.
  */
@@ -18,22 +16,23 @@ final class Timeline
     }
 
     /**
-     * Los días que tocaba, desde el primero hasta $until incluido.
+     * Los días que tocaban entre $from y $until, los dos incluidos. Sin $from, desde el primero.
      *
      * @return iterable<string>
      */
-    public function dueDates(string $until): iterable
+    public function dueDates(string $until, ?string $from = null): iterable
     {
         $starts = array_keys($this->frequencies);
 
-        foreach ($starts as $index => $from) {
-            $frequency = $this->frequencies[$from];
+        foreach ($starts as $index => $start) {
+            $frequency = $this->frequencies[$start];
             $next = $starts[$index + 1] ?? null;
+            $first = $from === null ? $start : max($start, $from);
 
             // En UTC todos los días duran 24 horas: el cambio de hora no afecta a las fechas.
-            for ($day = strtotime("$from UTC"); ; $day += 86400) {
+            for ($day = strtotime("$first UTC"); ; $day += 86400) {
                 $date = gmdate('Y-m-d', $day);
-                if ($date > $until || $date === $next) {
+                if ($date > $until || ($next !== null && $date >= $next)) {
                     break;
                 }
                 if ($frequency->includes((int) gmdate('N', $day))) {
@@ -45,15 +44,7 @@ final class Timeline
 
     public function isDue(string $date): bool
     {
-        $current = null;
-        foreach ($this->frequencies as $from => $frequency) {
-            if ($from > $date) {
-                break;
-            }
-            $current = $frequency;
-        }
-
-        // Antes de la primera frecuencia el hábito no existía.
-        return $current !== null && $current->includes((int) (new DateTimeImmutable($date))->format('N'));
+        // Un día es un rango de un día: hay una sola forma de saber qué frecuencia vale.
+        return iterator_to_array($this->dueDates($date, $date), false) !== [];
     }
 }

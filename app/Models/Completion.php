@@ -15,4 +15,21 @@ use Illuminate\Database\Eloquent\Model;
 class Completion extends Model
 {
     public $timestamps = false;
+
+    /**
+     * Las fechas hechas de varios hábitos, agrupadas por hábito. Una sola consulta y sin un modelo
+     * por marca: con años de historial, las colecciones de Laravel se notan.
+     *
+     * @param  list<int>  $habitIds
+     * @return array<int, list<string>>
+     */
+    public static function datesByHabit(array $habitIds): array
+    {
+        $done = [];
+        foreach (self::query()->whereIn('habit_id', $habitIds)->toBase()->get(['habit_id', 'date']) as $row) {
+            $done[$row->habit_id][] = $row->date;
+        }
+
+        return $done;
+    }
 }
