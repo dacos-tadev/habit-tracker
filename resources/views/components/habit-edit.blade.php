@@ -27,7 +27,7 @@
         <legend>Days</legend>
         @foreach (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as $index => $weekday)
             <label>
-                <input type="checkbox" name="days[]" value="{{ $index + 1 }}" @checked(in_array($index + 1, $days, true))>
+                <input type="checkbox" name="days[]" value="{{ $index + 1 }}" @checked(in_array($index + 1, $days, true)) @if ($daysError && $index === 0 && ! $bag->has('habit_name')) autofocus @endif>
                 <span aria-hidden="true">{{ substr($weekday, 0, 2) }}</span>
                 <span class="visually-hidden">{{ $weekday }}</span>
             </label>

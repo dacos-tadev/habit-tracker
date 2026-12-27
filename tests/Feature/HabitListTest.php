@@ -28,7 +28,9 @@ class HabitListTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         $this->get('/')->assertSee('href="/habits"', false);
-        $this->get('/habits')->assertSee('href="/"', false);
+        $this->get('/habits')->assertSee('href="/"', false)
+            // Lo que la recarga si «atrás» la restaura.
+            ->assertSee('src="/js/habits.js"', false);
     }
 
     public function test_without_habits_it_says_so(): void

@@ -1,4 +1,4 @@
-<x-layout title="Habits">
+<x-layout title="Habits" script="/js/habits.js">
     <header class="page-head">
         <a class="back" href="{{ route('today', [], false) }}"><x-icon name="chevron-left" />Today</a>
         <h1>Habits</h1>

@@ -65,6 +65,11 @@ class Habit extends Model
     {
         $this->locked(function () use ($name, $frequency, $today) {
             $this->update(['name' => $name]);
+            // El formulario reenvía los días guardados: cambiar solo el nombre no mueve un cambio
+            // que empieza mañana.
+            if ($this->frequencies()->orderByDesc('effective_from')->first()?->weekdays === $frequency->bits()) {
+                return;
+            }
             $from = $this->completions()->where('date', $today)->exists()
                 ? gmdate('Y-m-d', strtotime("$today UTC") + 86400)
                 : $today;

@@ -4,6 +4,8 @@
 set -eu
 
 name="$MYSQL_DATABASE-$(date -u +%Y-%m-%d_%H%M%SZ).sql"
+# Dos copias en el mismo segundo: la segunda no pisa a la primera, que puede ser la que se va a restaurar.
+[ ! -e "/backups/$name" ] || name="${name%.sql}_$$.sql"
 # Con otro nombre hasta que termine: una copia a medias no debe parecer una copia.
 trap 'rm -f "/backups/$name.part"' EXIT
 

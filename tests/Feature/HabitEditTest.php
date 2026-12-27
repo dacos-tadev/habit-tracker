@@ -132,6 +132,21 @@ class HabitEditTest extends TestCase
         ], $this->history());
     }
 
+    public function test_changing_only_the_name_leaves_a_change_scheduled_for_tomorrow(): void
+    {
+        $url = "/habits/{$this->habit->id}/completions/2026-03-16";
+        $this->putJson($url);
+        $this->save([self::FRIDAY]);
+        $this->deleteJson($url);
+        $before = $this->history();
+
+        // El formulario reenvía los días que enseña: los de mañana.
+        $this->save([self::FRIDAY], 'Read more');
+
+        $this->assertSame($before, $this->history());
+        $this->get('/')->assertSee('Read more');
+    }
+
     public function test_a_habit_created_today_still_starts_today_after_a_change(): void
     {
         $habit = $this->user->addHabit('New');
@@ -183,6 +198,18 @@ class HabitEditTest extends TestCase
 
         $this->assertSame('Read', $this->habit->refresh()->name);
         $this->assertCount(1, $this->history());
+    }
+
+    public function test_the_error_about_the_days_takes_the_focus(): void
+    {
+        foreach (['/', "/habits/{$this->habit->id}"] as $url) {
+            $content = (string) $this->from($url)->followingRedirects()
+                ->put("/habits/{$this->habit->id}", ['habit_name' => 'Read'])->getContent();
+
+            $this->assertMatchesRegularExpression('/name="days\[\]" value="1"[^>]*autofocus/', $content);
+            // Fuera de los diálogos cerrados, que no reciben el foco al cargar.
+            $this->assertSame(1, substr_count((string) preg_replace('/<dialog.*?<\/dialog>/s', '', $content), ' autofocus'), $url);
+        }
     }
 
     public function test_the_name_admits_100_characters(): void

@@ -50,6 +50,9 @@ says() {
 }
 
 sql 'create table habit_tracker.habits (id int); insert into habit_tracker.habits values (1), (2), (3)'
+out=$(docker exec "$container" sh -c 'db-backup && db-backup')
+expect 'dos copias seguidas no se pisan' "$(echo "$out" | sort -u | wc -l | tr -d ' ')" 2
+sleep 1
 good=$(docker exec "$container" db-backup | sed 's|.*backups/||')
 # El nombre de una copia lleva los segundos: sin esta pausa, la copia previa pisaría a la buena.
 sleep 1
