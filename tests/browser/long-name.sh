@@ -18,13 +18,13 @@ trap 'agent-browser --session "$session" close > /dev/null' EXIT
 agent-browser --session "$session" --allow-file-access open "file:///${root#/}/$page" > /dev/null
 
 failed=0
-# Ancho, tamaño de letra de la raíz y nombre corto (sin él se queda el largo).
+# Ancho, tamaño de letra de la raíz y nombre corto (vacío: el de 100 caracteres).
 check() {
     agent-browser --session "$session" set viewport "$1" 844 > /dev/null
     result=$(agent-browser --session "$session" eval "(() => {
         document.documentElement.style.fontSize = '$2px';
         const title = document.querySelector('.habit h2');
-        if ('$3') title.textContent = '$3';
+        title.textContent = '$3' || 'W'.repeat(100);
         const width = document.documentElement.clientWidth;
         const scroll = document.documentElement.scrollWidth;
         const out = ['.habit h2', '.streak', 'button.check', 'button.icon', 'button.quiet'].filter((selector) => {
@@ -40,7 +40,6 @@ check() {
     case $result in *OK*) ;; *) failed=1 ;; esac
 }
 
-# El nombre corto sustituye al largo, así que sus casos van al final.
 check 320 16 ''
 check 390 16 ''
 check 1280 16 ''
