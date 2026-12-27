@@ -6,7 +6,8 @@ set -eu
 
 page=storage/framework/testing/long-name.html
 mkdir -p storage/framework/testing
-docker compose run --rm -T --no-deps app php tests/browser/long-name.php > "$page"
+# Sin servidor de base de datos: si algún día la vista hace una consulta, falla en vez de leer la real.
+docker compose run --rm -T --no-deps -e DB_HOST=none app php tests/browser/long-name.php > "$page"
 
 # En Git Bash, pwd -W da la ruta de Windows que entiende el navegador.
 root=$(pwd -W 2>/dev/null || pwd)
