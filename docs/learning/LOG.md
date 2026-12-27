@@ -50,3 +50,9 @@ D: Los días que tocaban los recorre Timeline en una sola operación, en lugar d
 C: El modo de colores forzados sustituye los colores de la página, así que ocultar un dibujo haciéndolo transparente deja de funcionar.
 E: Se hizo un commit con un test inestable en rojo por encadenar órdenes con punto y coma; la lección es confirmar solo si la comprobación termina bien.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-27 · verify · Sprint 2
+D: Probamos las pantallas contra un servidor temporal con la base de tests, en lugar de crear cuentas de prueba en la base real.
+C: Un texto largo sin espacios no se parte solo en una línea, así que puede ensanchar la tarjeta y sacar el botón de la pantalla.
+E: Un primer 404 salió de un hábito inexistente y no probaba nada; la lección es confirmar que el recurso ajeno existe antes de pedirlo.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
