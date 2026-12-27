@@ -2,13 +2,10 @@ import { toggle } from './completion.js';
 import { watchDay } from './day.js';
 import { send } from './request.js';
 
-const { today, timezone } = /** @type {HTMLElement} */ (document.querySelector('main')).dataset;
-watchDay(/** @type {string} */ (today), /** @type {string} */ (timezone));
-
-const alert = /** @type {HTMLElement} */ (document.querySelector('[data-alert]'));
-
 for (const button of document.querySelectorAll('button[data-url]')) {
     const card = /** @type {HTMLElement} */ (button.closest('.habit'));
+    // Cada tarjeta con su aviso: tocar un hábito no borra el fallo de otro.
+    const alert = /** @type {HTMLElement} */ (card.querySelector('[data-alert]'));
     button.addEventListener('click', () =>
         toggle(
             /** @type {HTMLElement} */ (button),
@@ -29,3 +26,8 @@ for (const opener of document.querySelectorAll('[data-open]')) {
 
 // El servidor devolvió un error del formulario: se vuelve a abrir para leerlo.
 /** @type {HTMLDialogElement | null} */ (document.querySelector('dialog[data-autoopen]'))?.showModal();
+
+// Lo último: con una zona horaria que el navegador no conoce, lanza un error, y el resto de la
+// página ya funciona.
+const { today, timezone } = /** @type {HTMLElement} */ (document.querySelector('main')).dataset;
+watchDay(/** @type {string} */ (today), /** @type {string} */ (timezone));

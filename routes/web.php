@@ -5,7 +5,8 @@ use App\Http\Controllers\HabitController;
 use App\Http\Controllers\TodayController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])->group(function () {
+// no-store: «atrás» no debe enseñar una copia vieja, ni los hábitos después de cerrar la sesión.
+Route::middleware(['auth', 'verified', 'cache.headers:no_store'])->group(function () {
     Route::get('/', TodayController::class)->name('today');
     Route::post('/habits', [HabitController::class, 'store'])->name('habits.store');
 

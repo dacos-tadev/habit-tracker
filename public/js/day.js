@@ -1,4 +1,4 @@
-// Today abierta el día anterior: se recarga antes de que se marque el día equivocado.
+// Una pantalla vieja se recarga antes de que se marque el día equivocado o se lea una racha antigua.
 
 /**
  * La fecha 'Y-m-d' de un instante en una zona horaria.
@@ -19,18 +19,22 @@ export function dateIn(timeZone, instant) {
  */
 export function watchDay(shown, timeZone) {
     let reloading = false;
-    const check = () => {
-        if (reloading || dateIn(timeZone, new Date()) === shown) return;
+    const reload = () => {
+        if (reloading) return;
         reloading = true;
         location.reload();
+    };
+    const check = () => {
+        if (dateIn(timeZone, new Date()) !== shown) reload();
     };
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') check();
     });
-    // Al volver con «atrás», el navegador puede enseñar la página tal como se quedó.
+    // Al volver con «atrás», el navegador puede enseñar la página tal como se quedó, aunque se
+    // envíe con no-store. Se recarga sea el día que sea.
     window.addEventListener('pageshow', (event) => {
-        if (event.persisted) check();
+        if (event.persisted) reload();
     });
     // También al cargar, por si salió de la caché. Nunca tras una recarga: así, con el reloj
     // del móvil adelantado, no hay bucle.

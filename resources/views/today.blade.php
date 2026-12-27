@@ -30,6 +30,7 @@
                         >
                             <x-icon name="check" />
                         </button>
+                        <p class="card-alert" role="alert" data-alert></p>
                     </li>
                 @endforeach
             </ul>
@@ -58,6 +59,4 @@
             <button class="quiet">Cancel</button>
         </form>
     </dialog>
-
-    <p class="toast" role="alert" data-alert></p>
 </x-layout>

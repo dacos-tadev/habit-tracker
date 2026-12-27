@@ -15,6 +15,14 @@ class TodayTest extends TestCase
         $this->get('/')->assertRedirect('/login');
     }
 
+    // Sin no-store, «atrás» enseña una copia: rachas viejas, o los hábitos tras cerrar la sesión.
+    public function test_the_browser_is_told_not_to_keep_a_copy(): void
+    {
+        $response = $this->actingAs(User::factory()->create())->get('/');
+
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
     public function test_a_new_user_sees_an_empty_today(): void
     {
         $this->actingAs(User::factory()->create())->get('/')

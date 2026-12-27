@@ -72,6 +72,18 @@ test('a page restored by the back button is checked too', () => {
     assert.equal(page.reloads, 1);
 });
 
+test('a page restored by the back button reloads even on the same day, and only once', () => {
+    const page = open({ at: sameDay });
+
+    page.listeners.pageshow({ persisted: false });
+    assert.equal(page.reloads, 0);
+
+    page.listeners.pageshow({ persisted: true });
+    page.listeners.pageshow({ persisted: true });
+
+    assert.equal(page.reloads, 1);
+});
+
 test('a page loaded from the cache with an old date reloads', () => {
     assert.equal(open({ at: nextDay, loadedBy: 'back_forward' }).reloads, 1);
 });

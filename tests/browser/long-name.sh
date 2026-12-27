@@ -25,9 +25,10 @@ check() {
         document.documentElement.style.fontSize = '$2px';
         const title = document.querySelector('.habit h2');
         title.textContent = '$3' || 'W'.repeat(100);
+        document.querySelector('.card-alert').textContent = 'The server did not respond. Reload the page to check if the change was saved.';
         const width = document.documentElement.clientWidth;
         const scroll = document.documentElement.scrollWidth;
-        const out = ['.habit h2', '.streak', 'button.check', 'button.icon', 'button.quiet'].filter((selector) => {
+        const out = ['.habit h2', '.streak', '.card-alert', 'button.check', 'button.icon', 'button.quiet'].filter((selector) => {
             const box = document.querySelector(selector).getBoundingClientRect();
             return box.width === 0 || box.left < 0 || box.right > width;
         });

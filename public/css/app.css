@@ -306,19 +306,18 @@ dialog form + form {
     margin-top: 1.5rem;
 }
 
-/* Pegado abajo pero dentro del flujo: al final de la lista no tapa la última tarjeta. */
-.toast {
-    position: sticky;
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    margin: 1rem 0 0;
-    padding: 0.75rem 0.875rem;
+/* En su propia fila, debajo del nombre y del botón. */
+.card-alert {
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
     border: 1px solid var(--danger);
     border-radius: var(--radius);
-    background: var(--surface);
     color: var(--danger);
+    font-size: 0.875rem;
 }
 
-.toast:empty {
+.card-alert:empty {
     display: none;
 }
 

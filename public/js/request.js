@@ -2,6 +2,8 @@
 // funciona en localhost y falla en el móvil.
 
 const FAILED = 'Could not save. Check your connection and try again.';
+// Sin respuesta no se sabe si el servidor llegó a guardarlo.
+const UNANSWERED = 'The server did not respond. Reload the page to check if the change was saved.';
 
 /**
  * @param {'PUT' | 'DELETE'} method
@@ -26,7 +28,8 @@ export async function send(method, url) {
         // El servidor explica por qué no admite el cambio.
         if (response.status === 422) message = (await response.json()).message;
     } catch (cause) {
-        throw new Error(FAILED, { cause });
+        const unanswered = cause instanceof Error && cause.name === 'TimeoutError';
+        throw new Error(unanswered ? UNANSWERED : FAILED, { cause });
     }
 
     throw new Error(message);

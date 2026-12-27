@@ -58,6 +58,16 @@ test('without connection, it asks to try again', async () => {
     await assert.rejects(send('PUT', '/x'), { message: FAILED });
 });
 
+test('with no answer in time, it does not claim that nothing was saved', async () => {
+    page(200);
+    // Lo que lanza fetch cuando vence AbortSignal.timeout.
+    globalThis.fetch = () => Promise.reject(new DOMException('timed out', 'TimeoutError'));
+
+    await assert.rejects(send('DELETE', '/x'), {
+        message: 'The server did not respond. Reload the page to check if the change was saved.',
+    });
+});
+
 test('a day that is no longer admitted shows the reason given by the server', async () => {
     page(422, { message: 'This day can no longer be marked. Reload the page.' });
 
