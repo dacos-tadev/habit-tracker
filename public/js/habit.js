@@ -1,5 +1,6 @@
 import { showStreaks, toggle } from './completion.js';
 import { watchDay } from './day.js';
+import './dialogs.js';
 import { send } from './request.js';
 
 const show = showStreaks(document);

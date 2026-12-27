@@ -63,4 +63,12 @@ class HabitController
 
         return back();
     }
+
+    public function destroy(#[CurrentUser] User $user, string $habit): RedirectResponse
+    {
+        // Sus frecuencias y sus marcas se borran en cascada, en la base.
+        $user->habits()->findOrFail($habit)->delete();
+
+        return to_route('today');
+    }
 }

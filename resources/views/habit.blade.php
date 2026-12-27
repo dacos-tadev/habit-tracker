@@ -111,5 +111,21 @@
             <summary>Edit habit</summary>
             <x-habit-edit :habit="$habit" :frequency="$frequency" />
         </details>
+
+        <button type="button" class="danger" data-open="delete-habit" aria-haspopup="dialog">Delete habit…</button>
+
+        <dialog id="delete-habit" aria-labelledby="delete-habit-title" aria-describedby="delete-habit-note">
+            <h2 id="delete-habit-title">Delete “{{ $habit->name }}”?</h2>
+            <p id="delete-habit-note">Its history will be lost. This cannot be undone.</p>
+            <form method="post" action="{{ route('habits.destroy', $habit, false) }}" data-busy="Deleting…">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="danger solid">Delete habit</button>
+            </form>
+            <form method="dialog">
+                {{-- El foco empieza en la salida: un Enter de más no borra nada. --}}
+                <button class="quiet" autofocus>Cancel</button>
+            </form>
+        </dialog>
     </main>
 </x-layout>

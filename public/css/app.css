@@ -152,6 +152,18 @@ button.quiet {
     color: var(--text);
 }
 
+/* Borrar: en color de aviso, con borde para abrir la confirmación y relleno para confirmar. */
+button.danger {
+    border-color: var(--danger);
+    background: transparent;
+    color: var(--danger);
+}
+
+button.danger.solid {
+    background: var(--danger);
+    color: var(--bg);
+}
+
 @media (hover: hover) {
     button:hover:not(:disabled) {
         filter: brightness(1.08);
@@ -316,6 +328,7 @@ dialog::backdrop {
 
 dialog h2 {
     margin-bottom: 1rem;
+    overflow-wrap: anywhere;
 }
 
 dialog form + form {
@@ -436,6 +449,10 @@ button.expand[aria-expanded='true'] svg {
 }
 
 .edit {
+    margin-top: 2rem;
+}
+
+.edit ~ button.danger {
     margin-top: 2rem;
 }
 
