@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Streaks;
 use App\Models\Completion;
 use App\Models\Habit;
 use App\Models\User;
@@ -34,8 +35,6 @@ class CompletionController
     {
         abort_unless($saved, 422, 'This day can no longer be marked. Reload the page.');
 
-        $done = Completion::datesByHabit([$habit->id])[$habit->id] ?? [];
-
-        return response()->json($habit->streaks($done, $today));
+        return response()->json(Streaks::of($habit->timeline(), Completion::datesOf($habit->id), $today));
     }
 }

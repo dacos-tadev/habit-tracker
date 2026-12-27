@@ -17,6 +17,14 @@ class Completion extends Model
     public $timestamps = false;
 
     /**
+     * @return list<string>
+     */
+    public static function datesOf(int $habitId): array
+    {
+        return self::datesByHabit([$habitId])[$habitId] ?? [];
+    }
+
+    /**
      * Las fechas hechas de varios hábitos, agrupadas por hábito. Una sola consulta y sin un modelo
      * por marca: con años de historial, las colecciones de Laravel se notan.
      *

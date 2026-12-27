@@ -27,6 +27,9 @@ $html = view('today', [
     'timezone' => 'Europe/Madrid',
 ])->render();
 
-$css = (string) file_get_contents(public_path('css/app.css'));
-
-echo str_replace('<link rel="stylesheet" href="/css/app.css">', "<style>{$css}</style>", $html);
+// Cada hoja en su sitio, porque la página se abre como un fichero suelto.
+echo preg_replace_callback(
+    '#<link rel="stylesheet" href="/(css/[a-z]+\.css)">#',
+    fn (array $link) => '<style>'.file_get_contents(public_path($link[1])).'</style>',
+    $html,
+);

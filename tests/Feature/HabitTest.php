@@ -5,8 +5,6 @@ namespace Tests\Feature;
 use App\Domain\Frequency;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class HabitTest extends TestCase
@@ -95,29 +93,15 @@ class HabitTest extends TestCase
 
     public function test_today_uses_at_most_8_queries_no_matter_how_many_habits(): void
     {
-        // Con la sesión en la base, como en la aplicación, para contar también sus consultas.
-        // Sin el sorteo que borra sesiones viejas: sumaría una consulta al azar.
-        config(['session.driver' => 'database', 'session.lottery' => [0, 100]]);
         $user = User::factory()->create();
-        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
-
-        $count = function (): int {
-            Auth::forgetGuards();
-            DB::flushQueryLog();
-            DB::enableQueryLog();
-            $this->get('/')->assertOk();
-            DB::disableQueryLog();
-
-            return count(DB::getQueryLog());
-        };
 
         $user->addHabit('Habit 1');
-        $withOne = $count();
+        $withOne = $this->queriesFor($user, '/');
         for ($number = 2; $number <= 20; $number++) {
             $user->addHabit("Habit $number");
         }
 
-        $this->assertSame($withOne, $count());
+        $this->assertSame($withOne, $this->queriesFor($user, '/'));
         $this->assertLessThanOrEqual(8, $withOne);
     }
 }

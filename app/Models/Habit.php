@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Domain\Frequency;
-use App\Domain\Streaks;
 use App\Domain\Timeline;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -42,14 +41,6 @@ class Habit extends Model
     }
 
     /**
-     * @param  list<string>  $doneDates
-     */
-    public function streaks(array $doneDates, string $today): Streaks
-    {
-        return Streaks::of($this->timeline(), $doneDates, $today);
-    }
-
-    /**
      * Solo se marcan y desmarcan los días de Timeline::markableDates(). Devuelve false si el día
      * no se admite.
      */
@@ -64,13 +55,16 @@ class Habit extends Model
     }
 
     /**
+     * Guarda el nombre y los días a la vez: o los dos, o ninguno.
+     *
      * La frecuencia nueva vale desde hoy, o desde mañana si hoy está marcado, y el pasado no se
      * toca. Antes se borra lo que hubiera desde ese día y no se guarda una igual a la vigente: así,
      * deshacer un cambio el mismo día deja el historial como estaba.
      */
-    public function changeFrequency(Frequency $frequency, string $today): void
+    public function edit(string $name, Frequency $frequency, string $today): void
     {
-        $this->locked(function () use ($frequency, $today) {
+        $this->locked(function () use ($name, $frequency, $today) {
+            $this->update(['name' => $name]);
             $from = $this->completions()->where('date', $today)->exists()
                 ? gmdate('Y-m-d', strtotime("$today UTC") + 86400)
                 : $today;

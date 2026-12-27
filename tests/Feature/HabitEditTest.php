@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Domain\Frequency;
 use App\Models\Habit;
+use App\Models\HabitFrequency;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\TestCase;
 
 class HabitEditTest extends TestCase
@@ -171,6 +173,16 @@ class HabitEditTest extends TestCase
 
         $this->assertSame($before, $this->history());
         $this->assertSame('Read', $this->habit->refresh()->name);
+    }
+
+    public function test_if_the_days_cannot_be_saved_the_name_does_not_change_either(): void
+    {
+        HabitFrequency::creating(fn () => throw new RuntimeException('disk full'));
+
+        $this->put("/habits/{$this->habit->id}", ['habit_name' => 'Half saved', 'days' => [self::FRIDAY]])->assertServerError();
+
+        $this->assertSame('Read', $this->habit->refresh()->name);
+        $this->assertCount(1, $this->history());
     }
 
     public function test_the_name_admits_100_characters(): void

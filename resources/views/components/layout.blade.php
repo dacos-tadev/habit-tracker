@@ -8,6 +8,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Habit Tracker</title>
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/habits.css">
+    <link rel="stylesheet" href="/css/habit.css">
     <script type="module" src="/js/forms.js"></script>
     @if ($script)
         <script type="module" src="{{ $script }}"></script>

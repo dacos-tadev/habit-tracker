@@ -1,0 +1,159 @@
+/* La pantalla de un hábito: cabecera, calendario y edición. */
+/* Cabecera de las pantallas a las que se llega desde Today. */
+.page-head {
+    margin-bottom: 1.5rem;
+}
+
+.page-head h1 {
+    overflow-wrap: anywhere;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    margin-bottom: 0.5rem;
+    text-decoration: none;
+}
+
+.months {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.months a,
+.months span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+}
+
+.months a {
+    border: 1px solid var(--line);
+    color: var(--text);
+}
+
+.calendar table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar th {
+    padding-bottom: 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.calendar td {
+    padding: 0.125rem 1px;
+}
+
+/* Cada estado lleva su signo, además del color: hecho, relleno; fallado, aspa; sin programar, raya. */
+.day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    line-height: 1.2;
+}
+
+.day svg,
+.legend svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Los días que se pueden corregir son botones, y llevan borde. */
+button.day {
+    width: 100%;
+    padding: 0;
+    border-color: var(--text);
+    background: transparent;
+    color: var(--text);
+    font-weight: 400;
+}
+
+[data-state='done'] span.day,
+button.day[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+button.day[aria-pressed='true'] .no,
+button.day[aria-pressed='false'] .yes {
+    display: none;
+}
+
+.yes,
+.no {
+    display: flex;
+}
+
+[data-state='off'] span.day,
+[data-state='future'] span.day {
+    color: var(--muted);
+}
+
+[aria-current='date'] .day {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+    list-style: none;
+}
+
+.legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.note {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.edit {
+    margin-top: 2rem;
+}
+
+.edit ~ button.danger {
+    margin-top: 2rem;
+}
+
+.edit summary {
+    min-height: 2.75rem;
+    padding-block: 0.625rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit form {
+    margin-top: 0.75rem;
+}

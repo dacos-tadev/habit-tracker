@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\Calendar;
 use App\Domain\Frequency;
+use App\Domain\Streaks;
 use App\Models\Completion;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -23,7 +24,7 @@ class HabitController
         // El hábito se busca entre los del usuario: uno ajeno responde 404.
         $model = $user->habits()->with('frequencies')->findOrFail($habit);
         $today = $user->today();
-        $done = Completion::datesByHabit([$model->id])[$model->id] ?? [];
+        $done = Completion::datesOf($model->id);
 
         $timeline = $model->timeline();
 
@@ -32,7 +33,7 @@ class HabitController
             'frequency' => $timeline->latest(),
             'today' => $today,
             'timezone' => $user->timezone,
-            'streaks' => $model->streaks($done, $today),
+            'streaks' => Streaks::of($timeline, $done, $today),
             'calendar' => Calendar::of($timeline, $done, $today, $request->query('month')),
             'hasCompletions' => $done !== [],
         ]);
@@ -58,8 +59,7 @@ class HabitController
             'days.*' => ['integer', 'between:1,7'],
         ], ['days.required' => 'Choose at least one day.'], ['habit_name' => 'name', 'days.*' => 'day']);
 
-        $model->update(['name' => $data['habit_name']]);
-        $model->changeFrequency(new Frequency(array_map(intval(...), $data['days'])), $user->today());
+        $model->edit($data['habit_name'], new Frequency(array_map(intval(...), $data['days'])), $user->today());
 
         return back();
     }

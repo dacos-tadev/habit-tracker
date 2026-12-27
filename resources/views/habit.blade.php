@@ -6,8 +6,6 @@
     // Huecos hasta el día de la semana en que empieza el mes, con el lunes primero.
     $blanks = gmdate('N', strtotime("{$calendar->month}-01 UTC")) - 1;
     $weeks = array_chunk([...array_fill(0, $blanks, null), ...array_keys($calendar->days)], 7);
-    // Los que se ven en este mes: cada uno con su botón y su aviso.
-    $markable = array_values(array_intersect(array_keys($calendar->days), $calendar->markable));
 @endphp
 <x-layout :title="$habit->name" script="/js/habit.js">
     <header class="page-head">
@@ -57,7 +55,7 @@
                                 @else
                                     @php($state = $calendar->days[$date])
                                     <td data-date="{{ $date }}" data-state="{{ $state->value }}" @if ($date === $today) aria-current="date" @endif>
-                                        @if (in_array($date, $markable, true))
+                                        @if (in_array($date, $calendar->markable, true))
                                             <button
                                                 type="button"
                                                 class="day"
@@ -93,11 +91,11 @@
                 @endforeach
             </ul>
 
-            @foreach ($markable as $date)
+            @foreach ($calendar->markable as $date)
                 <p class="card-alert" role="alert" data-alert="{{ $date }}" data-label="{{ gmdate('j F', strtotime("$date UTC")) }}"></p>
             @endforeach
 
-            @if ($markable !== [])
+            @if ($calendar->markable !== [])
                 <p class="note">Tap an outlined day to correct it. You can change today and the last 7 days.</p>
             @endif
 

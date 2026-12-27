@@ -14,22 +14,15 @@
 <form method="post" action="{{ route('habits.update', $habit, false) }}" data-busy="Saving…">
     @csrf
     @method('PUT')
-    <div class="field">
-        <label for="{{ $id }}-name">Name</label>
-        <input
-            id="{{ $id }}-name"
-            type="text"
-            name="habit_name"
-            value="{{ $name }}"
-            maxlength="100"
-            autocomplete="off"
-            required
-            @if ($bag->has('habit_name')) aria-invalid="true" aria-describedby="{{ $id }}-name-error" @endif
-        >
-        @if ($bag->has('habit_name'))
-            <p class="error" id="{{ $id }}-name-error">{{ $bag->first('habit_name') }}</p>
-        @endif
-    </div>
+    <x-field
+        name="habit_name"
+        label="Name"
+        :id="$id.'-name'"
+        :bag="'habit'.$habit->id"
+        :value="$name"
+        maxlength="100"
+        autocomplete="off"
+    />
     <fieldset class="days" @if ($daysError) aria-describedby="{{ $id }}-days-error" @endif>
         <legend>Days</legend>
         @foreach (['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as $index => $weekday)

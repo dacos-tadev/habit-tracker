@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Streaks;
 use App\Models\Completion;
 use App\Models\Habit;
 use App\Models\User;
@@ -21,17 +22,21 @@ class TodayController
             'timezone' => $user->timezone,
             'hasHabits' => $habits->isNotEmpty(),
             'cards' => $habits
-                ->filter(fn (Habit $habit) => $habit->timeline()->isDue($today))
                 ->map(function (Habit $habit) use ($done, $today) {
+                    $timeline = $habit->timeline();
+                    if (! $timeline->isDue($today)) {
+                        return null;
+                    }
                     $dates = $done[$habit->id] ?? [];
 
                     return [
                         'habit' => $habit,
-                        'frequency' => $habit->timeline()->latest(),
+                        'frequency' => $timeline->latest(),
                         'done' => in_array($today, $dates, true),
-                        'streaks' => $habit->streaks($dates, $today),
+                        'streaks' => Streaks::of($timeline, $dates, $today),
                     ];
-                }),
+                })
+                ->filter(),
         ]);
     }
 }
