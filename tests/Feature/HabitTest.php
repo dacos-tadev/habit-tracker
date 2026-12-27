@@ -82,7 +82,7 @@ class HabitTest extends TestCase
         $user = User::factory()->create();
         $habit = $user->addHabit('Read');
         foreach (['2026-03-01', '2026-03-02', '2026-03-03', '2026-03-04', '2026-03-05'] as $date) {
-            $habit->markDone($date);
+            $habit->markDone($date, $date);
         }
         $this->actingAs($user);
 

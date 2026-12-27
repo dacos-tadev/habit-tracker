@@ -163,6 +163,8 @@ El servicio de la aplicación se llama `app` en `docker compose`.
 
 Haz una copia antes de cada migración, antes de traer código nuevo y antes de cualquier operación manual sobre la base. Después de restaurar una copia anterior a una migración hay que ejecutar otra vez `docker compose exec app php artisan migrate`. `backups/` está fuera de Git: si quieres conservar las copias aunque se pierda este ordenador, hay que llevarlas a otro sitio. La base de tests se vacía en la siguiente ejecución de `npm run test`.
 
+### Comprobaciones
+
 Son los comandos de `docs/checks.json`. Cada uno ejecuta un script de npm dentro de un contenedor `app` temporal, que revisa el PHP y el JavaScript. No hace falta tener Node ni PHP en el ordenador. Si MySQL no está arrancado, Docker lo arranca antes.
 
 | Comando | PHP | JavaScript |

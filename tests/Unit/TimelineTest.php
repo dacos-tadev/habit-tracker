@@ -25,4 +25,19 @@ class TimelineTest extends TestCase
 
         $this->assertSame($due, $timeline->isDue($date));
     }
+
+    public function test_the_due_dates_are_listed_from_the_first_day(): void
+    {
+        $timeline = new Timeline([
+            '2026-03-09' => new Frequency(1 | 4),
+            '2026-03-16' => new Frequency(1 | 4 | 16),
+        ]);
+
+        $this->assertSame(
+            ['2026-03-09', '2026-03-11', '2026-03-16', '2026-03-18', '2026-03-20'],
+            iterator_to_array($timeline->dueDates('2026-03-20'), false),
+        );
+        $this->assertSame([], iterator_to_array($timeline->dueDates('2026-03-08'), false));
+        $this->assertSame([], iterator_to_array((new Timeline([]))->dueDates('2026-03-20'), false));
+    }
 }

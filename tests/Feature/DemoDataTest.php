@@ -40,8 +40,8 @@ class DemoDataTest extends TestCase
         // La cuenta de medida: 20 hábitos diarios con 3 años de historial.
         $perf = User::where('email', 'perf@example.com')->sole();
         $this->assertSame(20, $perf->habits()->count());
-        foreach ($perf->habits()->with('frequencies')->get() as $habit) {
-            $this->assertSame('2023-12-27', $habit->timeline()->start());
+        foreach ($perf->habits as $habit) {
+            $this->assertSame('2023-12-27', $habit->frequencies()->sole()->effective_from);
         }
         $this->assertGreaterThan(20 * 1096 * 0.7, Completion::whereIn('habit_id', $perf->habits()->pluck('id'))->count());
 

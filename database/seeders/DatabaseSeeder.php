@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Domain\Frequency;
 use App\Models\Completion;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -69,22 +70,20 @@ class DatabaseSeeder extends Seeder
                 'timezone' => 'Europe/Madrid',
                 'email_verified_at' => now(),
             ]);
-            $today = now($user->timezone)->startOfDay();
-            $start = $today->copy()->subMonthsNoOverflow($months);
-            $days = (int) $start->diffInDays($today);
+            $today = CarbonImmutable::parse($user->today(), 'UTC');
+            $start = $today->subMonthsNoOverflow($months)->toDateString();
+            $yesterday = $today->subDay()->toDateString();
             $completions = [];
 
             foreach ($habits as [$name, $weekdays, $rate, $run]) {
-                $habit = $user->habits()->create(['name' => $name]);
-                $habit->frequencies()->create(['effective_from' => $start->toDateString(), 'weekdays' => $weekdays]);
-                $frequency = new Frequency($weekdays);
+                $habit = $user->addHabit($name, new Frequency($weekdays), $start);
 
                 // Hasta ayer: hoy queda por marcar.
-                for ($ago = $days; $ago >= 1; $ago--) {
-                    $day = $today->copy()->subDays($ago);
+                foreach ($habit->timeline()->dueDates($yesterday) as $date) {
+                    $ago = (int) CarbonImmutable::parse($date, 'UTC')->diffInDays($today);
                     // Un reparto fijo, no aleatorio: los mismos datos cada vez.
-                    if ($frequency->includes($day->isoWeekday()) && ($ago <= $run || crc32("$name $ago") % 100 < $rate)) {
-                        $completions[] = ['habit_id' => $habit->id, 'date' => $day->toDateString()];
+                    if ($ago <= $run || crc32("$name $ago") % 100 < $rate) {
+                        $completions[] = ['habit_id' => $habit->id, 'date' => $date];
                     }
                 }
             }

@@ -11,41 +11,31 @@ class CompletionController
 {
     public function store(#[CurrentUser] User $user, string $habit, string $date): JsonResponse
     {
-        $habit = $this->markable($user, $habit, $date);
-        $habit->markDone($date);
+        // El hábito se busca entre los del usuario: uno ajeno responde 404.
+        $model = $user->habits()->findOrFail($habit);
+        $today = $user->today();
 
-        return $this->streaks($habit, $date);
+        return $this->answer($model->markDone($date, $today), $model, $today);
     }
 
     public function destroy(#[CurrentUser] User $user, string $habit, string $date): JsonResponse
     {
-        $habit = $this->markable($user, $habit, $date);
-        $habit->markNotDone($date);
+        $model = $user->habits()->findOrFail($habit);
+        $today = $user->today();
 
-        return $this->streaks($habit, $date);
+        return $this->answer($model->markNotDone($date, $today), $model, $today);
     }
 
-    private function streaks(Habit $habit, string $today): JsonResponse
+    /**
+     * Las rachas nuevas, calculadas hasta hoy sea cual sea el día que se ha escrito.
+     */
+    private function answer(bool $saved, Habit $habit, string $today): JsonResponse
     {
+        abort_unless($saved, 422, 'This day can no longer be marked. Reload the page.');
+
         /** @var list<string> $done */
         $done = $habit->completions()->pluck('date')->all();
 
         return response()->json($habit->streaks($done, $today));
-    }
-
-    /**
-     * El hábito se busca entre los del usuario: uno ajeno responde 404.
-     */
-    private function markable(User $user, string $habit, string $date): Habit
-    {
-        $habit = $user->habits()->findOrFail($habit);
-
-        abort_unless(
-            $date === $user->today() && $habit->timeline()->isDue($date),
-            422,
-            'This day can no longer be marked. Reload the page.',
-        );
-
-        return $habit;
     }
 }

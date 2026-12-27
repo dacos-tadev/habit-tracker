@@ -67,7 +67,7 @@ async function measureAccount() {
             password,
         }),
     });
-    if (answer.location?.endsWith('/login') !== false) {
+    if (!answer.location || answer.location.endsWith('/login')) {
         throw new Error('No se pudo entrar con perf@example.com: ejecuta `php artisan db:seed`.');
     }
 

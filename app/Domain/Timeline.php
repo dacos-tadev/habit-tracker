@@ -18,11 +18,29 @@ final class Timeline
     }
 
     /**
-     * El primer día del hábito.
+     * Los días que tocaba, desde el primero hasta $until incluido.
+     *
+     * @return iterable<string>
      */
-    public function start(): ?string
+    public function dueDates(string $until): iterable
     {
-        return array_key_first($this->frequencies);
+        $starts = array_keys($this->frequencies);
+
+        foreach ($starts as $index => $from) {
+            $frequency = $this->frequencies[$from];
+            $next = $starts[$index + 1] ?? null;
+
+            // En UTC todos los días duran 24 horas: el cambio de hora no afecta a las fechas.
+            for ($day = strtotime("$from UTC"); ; $day += 86400) {
+                $date = gmdate('Y-m-d', $day);
+                if ($date > $until || $date === $next) {
+                    break;
+                }
+                if ($frequency->includes((int) gmdate('N', $day))) {
+                    yield $date;
+                }
+            }
+        }
     }
 
     public function isDue(string $date): bool

@@ -39,13 +39,13 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Un hábito nuevo toca todos los días desde hoy.
+     * Un hábito nuevo toca todos los días desde hoy; los datos de ejemplo eligen otra cosa.
      */
-    public function addHabit(string $name): Habit
+    public function addHabit(string $name, Frequency $frequency = new Frequency(Frequency::DAILY), ?string $from = null): Habit
     {
-        return DB::transaction(function () use ($name) {
+        return DB::transaction(function () use ($name, $frequency, $from) {
             $habit = $this->habits()->create(['name' => $name]);
-            $habit->frequencies()->create(['effective_from' => $this->today(), 'weekdays' => Frequency::DAILY]);
+            $habit->frequencies()->create(['effective_from' => $from ?? $this->today(), 'weekdays' => $frequency->weekdays]);
 
             return $habit;
         });

@@ -49,25 +49,34 @@ class Habit extends Model
         return Streaks::of($this->timeline(), $doneDates, $today);
     }
 
-    public function markDone(string $date): void
+    /**
+     * Solo se marca y desmarca hoy, y solo si toca. Devuelve false si el día no se admite.
+     */
+    public function markDone(string $date, string $today): bool
     {
-        $this->locked(fn () => $this->completions()->firstOrCreate(['date' => $date]));
+        return $this->writeIfMarkable($date, $today, fn () => $this->completions()->firstOrCreate(['date' => $date]));
     }
 
-    public function markNotDone(string $date): void
+    public function markNotDone(string $date, string $today): bool
     {
-        $this->locked(fn () => $this->completions()->where('date', $date)->delete());
+        return $this->writeIfMarkable($date, $today, fn () => $this->completions()->where('date', $date)->delete());
     }
 
     /**
-     * Las escrituras de un hábito van en una transacción que bloquea su fila,
-     * para que dos peticiones a la vez no se pisen.
+     * Comprobación y escritura van en una transacción que bloquea la fila del hábito: otra
+     * petición no puede cambiar la frecuencia entre las dos.
      */
-    private function locked(Closure $write): void
+    private function writeIfMarkable(string $date, string $today, Closure $write): bool
     {
-        DB::transaction(function () use ($write) {
+        return DB::transaction(function () use ($date, $today, $write) {
             $this->newQuery()->whereKey($this->id)->lockForUpdate()->first();
+
+            if ($date !== $today || ! $this->load('frequencies')->timeline()->isDue($date)) {
+                return false;
+            }
             $write();
+
+            return true;
         });
     }
 }
