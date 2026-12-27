@@ -183,6 +183,7 @@ button.quiet {
 
 .topbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -214,6 +215,7 @@ svg {
 button.icon {
     display: grid;
     place-items: center;
+    flex: none;
     width: 2.75rem;
     min-height: 2.75rem;
     padding: 0;
@@ -230,6 +232,7 @@ button.icon {
 
 .habit {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -240,6 +243,8 @@ button.icon {
 
 /* anywhere y no break-word: solo así baja el ancho mínimo y un nombre sin espacios no ensancha la tarjeta. */
 .about {
+    /* Con menos de 8rem al lado, el botón baja a otra fila en vez de aplastar el texto. */
+    flex: 1 1 8rem;
     overflow-wrap: anywhere;
 }
 

@@ -114,6 +114,7 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 - Plantillas Blade, CSS y módulos JavaScript servidos directamente desde `public/`, sin Vite, Tailwind ni compilación.
 - Iconos SVG de Lucide copiados en el proyecto junto con su licencia ISC.
 - **Desarrollo:** `eslint`, `@eslint/js`, `globals` y `typescript`. TypeScript solo comprueba los tipos escritos con JSDoc. Los tests usan `node --test`, incluido en Node.
+- **Comprobaciones en navegador:** `agent-browser`, instalado en el ordenador y no en el contenedor. Lo usa `sh tests/browser/long-name.sh`, que no forma parte de las cuatro comprobaciones.
 
 ### Seguridad del entorno
 
