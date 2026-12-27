@@ -162,6 +162,8 @@ El servicio de la aplicación se llama `app` en `docker compose`.
 | `docker compose exec mysql db-restore <copia.sql> habit_tracker_test` | Restaura una copia en la base de tests, para comprobarla sin tocar la real |
 | `docker compose exec mysql db-restore <copia.sql> habit_tracker` | Sustituye la base real. Pide escribir su nombre y antes guarda otra copia |
 
+Antes de restaurar la base real hay que parar la aplicación con `docker compose stop app`, para que no guarde nada entre la copia previa y la restauración, y arrancarla después con `docker compose start app`. Si la base no existe o está dañada y la copia previa falla, el comando lo dice y pide escribir `sin copia` para seguir sin ella. Si falla la importación, la base queda a medias y el comando muestra la orden para volver a la copia previa.
+
 Haz una copia antes de cada migración, antes de traer código nuevo y antes de cualquier operación manual sobre la base. Después de restaurar una copia anterior a una migración hay que ejecutar otra vez `docker compose exec app php artisan migrate`. `backups/` está fuera de Git: si quieres conservar las copias aunque se pierda este ordenador, hay que llevarlas a otro sitio. La base de tests se vacía en la siguiente ejecución de `npm run test`.
 
 ### Comprobaciones

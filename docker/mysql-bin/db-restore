@@ -20,17 +20,31 @@ if ! tail -n 1 "$file" | grep -q '^-- Dump completed'; then
     exit 1
 fi
 
+previous=
 case "$target" in
     "$MYSQL_DATABASE")
         user="$MYSQL_USER"
+        echo "Antes, para la aplicación para que no guarde nada a medio restaurar: docker compose stop app"
         printf 'Se va a sustituir la base real. Escribe %s para confirmar: ' "$target"
-        read -r answer
+        read -r answer || answer=
         if [ "$answer" != "$target" ]; then
             echo "Cancelado: no se ha cambiado nada." >&2
             exit 1
         fi
         # Lo que hay ahora se guarda antes de borrarlo.
-        db-backup
+        if saved=$(db-backup); then
+            echo "$saved"
+            previous=${saved##*backups/}
+        else
+            echo "No se ha podido copiar lo que hay ahora en $target (el error está arriba)." >&2
+            echo "Puede que la base no exista o esté dañada. Si sigues, lo que tenga se pierde." >&2
+            printf 'Escribe sin copia para restaurar de todos modos: '
+            read -r answer || answer=
+            if [ "$answer" != "sin copia" ]; then
+                echo "Cancelado: no se ha cambiado nada." >&2
+                exit 1
+            fi
+        fi
         ;;
     habit_tracker_test)
         user=habit_tracker_test
@@ -43,7 +57,14 @@ esac
 
 export MYSQL_PWD="$MYSQL_PASSWORD"
 # Se crea de cero: así no quedan tablas posteriores a la copia.
-mysql --user="$user" --execute="drop database if exists \`$target\`; create database \`$target\`"
-mysql --user="$user" "$target" < "$file"
+if ! { mysql --user="$user" --execute="drop database if exists \`$target\`; create database \`$target\`" &&
+    mysql --user="$user" "$target" < "$file"; }; then
+    echo "La restauración ha fallado: la base $target ha quedado a medias." >&2
+    if [ -n "$previous" ]; then
+        echo "Para volver a lo que había:" >&2
+        echo "  docker compose exec mysql db-restore $previous $target" >&2
+    fi
+    exit 1
+fi
 
 echo "$(basename "$file") restaurada en $target"
