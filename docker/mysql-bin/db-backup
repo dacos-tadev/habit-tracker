@@ -1,0 +1,16 @@
+#!/bin/sh
+# Copia la base de datos real en backups/, en el ordenador:
+#   docker compose exec mysql db-backup
+set -eu
+
+name="$MYSQL_DATABASE-$(date -u +%Y-%m-%d_%H%M%SZ).sql"
+# Con otro nombre hasta que termine: una copia a medias no debe parecer una copia.
+trap 'rm -f "/backups/$name.part"' EXIT
+
+# Las tres opciones que quitan piden permisos que este usuario no tiene.
+MYSQL_PWD="$MYSQL_PASSWORD" mysqldump --user="$MYSQL_USER" --single-transaction \
+    --set-gtid-purged=OFF --no-tablespaces --skip-masking-policies \
+    "$MYSQL_DATABASE" > "/backups/$name.part"
+mv "/backups/$name.part" "/backups/$name"
+
+echo "Copia guardada en backups/$name"

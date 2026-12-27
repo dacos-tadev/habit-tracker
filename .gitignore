@@ -20,3 +20,5 @@
 /storage/*.key
 .phpunit.result.cache
 /storage/pail
+# Copias de la base de datos: datos reales, nunca al repositorio.
+/backups/

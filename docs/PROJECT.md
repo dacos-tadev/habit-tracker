@@ -140,7 +140,7 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 
 Docker construye la imagen de `app` la primera vez y después la reutiliza. Si el `Dockerfile` ha cambiado desde entonces, hay que reconstruirla con `docker compose build app` y volver a arrancar con `docker compose up -d`. Con una imagen anterior al Sprint 1, a la que le falta el módulo `headers` de Apache, todas las páginas fallan.
 
-Reconstruir la imagen no actualiza las dependencias ni la base de datos, que viven en volúmenes. Cuando llega código nuevo hay que ejecutar también `docker compose run --rm app composer install`, `docker compose run --rm app npm ci` y, después de hacer una copia de la base de datos, `docker compose exec app php artisan migrate`.
+Reconstruir la imagen no actualiza las dependencias ni la base de datos, que viven en volúmenes. Cuando llega código nuevo hay que ejecutar también `docker compose run --rm app composer install`, `docker compose run --rm app npm ci` y, después de hacer una copia de la base de datos (`docker compose exec mysql db-backup`), `docker compose exec app php artisan migrate`.
 
 ### Entorno
 
@@ -153,7 +153,15 @@ Reconstruir la imagen no actualiza las dependencias ni la base de datos, que viv
 
 El servicio de la aplicación se llama `app` en `docker compose`.
 
-### Comprobaciones
+### Copia y restauración
+
+| Comando | Qué hace |
+|---|---|
+| `docker compose exec mysql db-backup` | Guarda la base real en `backups/`, con la fecha y la hora UTC en el nombre |
+| `docker compose exec mysql db-restore <copia.sql> habit_tracker_test` | Restaura una copia en la base de tests, para comprobarla sin tocar la real |
+| `docker compose exec mysql db-restore <copia.sql> habit_tracker` | Sustituye la base real. Pide escribir su nombre y antes guarda otra copia |
+
+Haz una copia antes de cada migración, antes de traer código nuevo y antes de cualquier operación manual sobre la base. Después de restaurar una copia anterior a una migración hay que ejecutar otra vez `docker compose exec app php artisan migrate`. `backups/` está fuera de Git: si quieres conservar las copias aunque se pierda este ordenador, hay que llevarlas a otro sitio. La base de tests se vacía en la siguiente ejecución de `npm run test`.
 
 Son los comandos de `docs/checks.json`. Cada uno ejecuta un script de npm dentro de un contenedor `app` temporal, que revisa el PHP y el JavaScript. No hace falta tener Node ni PHP en el ordenador. Si MySQL no está arrancado, Docker lo arranca antes.
 

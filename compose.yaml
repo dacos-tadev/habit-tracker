@@ -29,6 +29,10 @@ services:
     volumes:
       - mysql:/var/lib/mysql
       - ./docker/mysql:/docker-entrypoint-initdb.d:ro
+      # db-backup y db-restore, y la carpeta del ordenador donde quedan las copias.
+      - ./docker/mysql-bin/db-backup:/usr/local/bin/db-backup:ro
+      - ./docker/mysql-bin/db-restore:/usr/local/bin/db-restore:ro
+      - ./backups:/backups
     healthcheck:
       # Por TCP: el servidor temporal de la primera instalación solo escucha en el socket.
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
