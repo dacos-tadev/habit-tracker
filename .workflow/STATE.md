@@ -10,7 +10,7 @@
 
 ## Riesgo
 
-Rendimiento (ADR 0010, límite 800 ms). Las medidas de un mismo día varían hasta el triple sin saber por qué. Today llegó a 1089 ms de p95; con las vistas compiladas en `/tmp` (`compose.yaml`, decidido por Diego) bajó a 669, con la pantalla del hábito en 726. Margen escaso: cada componente Blade repetido por tarjeta cuenta.
+Rendimiento (ADR 0010, límite 800 ms). Las medidas varían hasta el triple sin saber por qué. Today llegó a 1089 ms de p95; con las vistas compiladas en `/tmp` (`compose.yaml`, decidido por Diego) bajó a 669, con la pantalla del hábito en 726. Cada componente Blade por tarjeta cuenta.
 
 ## Pendiente de que decida Diego
 
@@ -22,14 +22,14 @@ Rendimiento (ADR 0010, límite 800 ms). Las medidas de un mismo día varían has
 ## Decisiones vivas
 
 - Un hábito archivado es de solo lectura y archivar pone a cero la racha actual.
-- Repositorio público; commits con el email noreply.
+- Repositorio público.
 
 ## Avisos
 
 - La IA no puede leer ni escribir `.env` ni `.env.example`.
 - La base real es de uso diario. Copiar con `docker compose exec mysql db-backup` antes de migrar.
 - Los tests vacían la base de pruebas: no lanzarlos durante pruebas en vivo.
-- Las skills de interfaz no se activaron en esta sesión de BUILD.
+- Las skills de interfaz no se activaron en BUILD.
 - `security-review` falla sin `origin/HEAD`: revisar el rango a mano.
 - Para el ticket 23, Diego crea antes las credenciales de Google.
 
