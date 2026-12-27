@@ -134,6 +134,7 @@ Diego ha aprobado estas herramientas. Cualquier otra necesita su aprobación ant
 3. `docker compose run --rm app composer install`
 4. `docker compose run --rm app npm ci`
 5. `docker compose up -d` y `docker compose exec app php artisan migrate`
+6. Para los datos de ejemplo, rellenar `DEMO_PASSWORD` y `PERF_PASSWORD` en `.env` y ejecutar `docker compose exec app php artisan db:seed`.
 
 ### Actualizar una copia antigua
 
@@ -148,7 +149,7 @@ Reconstruir la imagen no actualiza las dependencias ni la base de datos, que viv
 | `docker compose up -d` | Arranca la aplicación, MySQL y Mailpit |
 | `docker compose down` | Detiene los contenedores y conserva los datos |
 | `docker compose exec app php artisan migrate` | Aplica las migraciones |
-| `docker compose exec app php artisan db:seed` | Crea el usuario de demostración |
+| `docker compose exec app php artisan db:seed` | Crea las cuentas `demo@example.com` (para enseñar la aplicación) y `perf@example.com` (para medir), con las contraseñas de `.env`. Solo en local; una cuenta que ya existe no se toca |
 
 El servicio de la aplicación se llama `app` en `docker compose`.
 
@@ -167,4 +168,4 @@ La cobertura mínima del 80 % se aplica al código PHP.
 
 ### Rendimiento
 
-`docker compose exec app npm run perf -- /ruta` hace 20 peticiones separadas 3 segundos contra `http://localhost` dentro de `app` e imprime la mediana y el p95 ([ADR 0010](./adr/0010-rendimiento-con-peticiones-espaciadas.md)). En Git Bash hay que anteponer `MSYS_NO_PATHCONV=1`, o la ruta se convierte en una de Windows.
+`docker compose exec app npm run perf` entra con la cuenta de medida y mide Today y la acción de marcar: 20 peticiones separadas 3 segundos por cada una, contra `http://localhost` dentro de `app`, con la mediana y el p95 ([ADR 0010](./adr/0010-rendimiento-con-peticiones-espaciadas.md)). Con `npm run perf -- /ruta` mide una página sin sesión. En Git Bash hay que anteponer `MSYS_NO_PATHCONV=1`, o la ruta se convierte en una de Windows.

@@ -14,9 +14,12 @@ class TodayController
     {
         $today = $user->today();
         $habits = $user->habits()->with('frequencies')->orderBy('id')->get();
-        // Una sola consulta para todas las marcas, y sin crear un modelo por cada una.
-        $done = Completion::query()->whereIn('habit_id', $habits->modelKeys())->toBase()->get(['habit_id', 'date'])
-            ->groupBy('habit_id');
+        // Una sola consulta para todas las marcas, sin un modelo por cada una y agrupadas a mano:
+        // con años de historial, las colecciones de Laravel se notan.
+        $done = [];
+        foreach (Completion::query()->whereIn('habit_id', $habits->modelKeys())->toBase()->get(['habit_id', 'date']) as $row) {
+            $done[$row->habit_id][] = $row->date;
+        }
 
         return view('today', [
             'today' => $today,
@@ -24,8 +27,7 @@ class TodayController
             'cards' => $habits
                 ->filter(fn (Habit $habit) => $habit->timeline()->isDue($today))
                 ->map(function (Habit $habit) use ($done, $today) {
-                    /** @var list<string> $dates */
-                    $dates = $done->get($habit->id)?->pluck('date')->all() ?? [];
+                    $dates = $done[$habit->id] ?? [];
 
                     return [
                         'habit' => $habit,

@@ -96,7 +96,8 @@ class HabitTest extends TestCase
     public function test_today_uses_at_most_8_queries_no_matter_how_many_habits(): void
     {
         // Con la sesión en la base, como en la aplicación, para contar también sus consultas.
-        config(['session.driver' => 'database']);
+        // Sin el sorteo que borra sesiones viejas: sumaría una consulta al azar.
+        config(['session.driver' => 'database', 'session.lottery' => [0, 100]]);
         $user = User::factory()->create();
         $this->post('/login', ['email' => $user->email, 'password' => 'password']);
 
