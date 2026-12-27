@@ -238,8 +238,10 @@ button.icon {
     background: var(--surface);
 }
 
+/* anywhere y no break-word: solo así baja el ancho mínimo y un nombre sin espacios no ensancha la tarjeta. */
 .about {
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .streak {
