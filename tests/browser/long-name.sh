@@ -1,6 +1,6 @@
 #!/bin/sh
 # Today no saca nada de la pantalla a 320, 390 y 1280 px con un nombre de 100 caracteres sin espacios.
-# Con la letra grande a 320 px, además, un nombre corto cabe en una línea y el botón "+" sigue redondo.
+# A tamaño normal, la barra y la tarjeta caben en una fila. Con la letra grande a 320 px, además, un nombre corto cabe en una línea y el botón "+" sigue redondo.
 # Se ejecuta en el ordenador, con Docker y agent-browser:
 #   sh tests/browser/long-name.sh
 set -eu
@@ -33,6 +33,9 @@ check() {
         });
         const plus = document.querySelector('button.icon');
         if (plus.offsetWidth !== plus.offsetHeight) out.push('plus-not-round');
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        if ($2 === 16 && rect('button.check').top >= rect('.about').bottom) out.push('card-wrapped');
+        if ($2 === 16 && rect('.actions').top >= rect('.topbar h1').bottom) out.push('topbar-wrapped');
         if ('$3' && title.offsetHeight > 1.5 * parseFloat(getComputedStyle(title).lineHeight)) out.push('name-split');
         return (scroll <= width && out.length === 0 ? 'OK' : 'FAIL') + ' page=' + scroll + ' out=' + out.join(',');
     })()")

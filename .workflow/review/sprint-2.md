@@ -29,8 +29,21 @@ Rango revisado: `fase-verify.3..HEAD`, el arreglo del fallo que encontró VERIFY
 | Menor de calidad | `tests/browser/long-name.sh` | La comprobación arrancaba Laravel con acceso a la base real. | Corregido: se anula el servidor de la base de datos. |
 | Nit | `tests/browser/long-name.sh` | Anular solo `DB_HOST` no bastaba si `.env` definía `DB_URL`. | Corregido: también se vacía `DB_URL`. |
 | Nit | `tests/browser/long-name.sh` | Ejecutado desde otra carpeta, dejaba el HTML generado sin ignorar. | Corregido: el script va a la raíz del proyecto. |
-| Nit | `tests/browser/long-name.sh` | `agent-browser` no está entre las herramientas aprobadas de `docs/PROJECT.md`. | Pendiente de que decida Diego. |
+| Nit | `tests/browser/long-name.sh` | `agent-browser` no está entre las herramientas aprobadas de `docs/PROJECT.md`. | Aprobado por Diego y anotado en `docs/PROJECT.md` (ticket 25). |
 | Menor | `tests/browser/long-name.php` | Repite los datos que pasa `TodayController` y `npm run test` no lo ejecuta. | Sin cambios. |
-| Menor | `resources/views/today.blade.php` | Con la letra al doble de tamaño y 320 px, la página mide 463 px. No lo causa este ticket. | Pendiente, sin investigar. |
+| Menor | `resources/views/today.blade.php` | Con la letra al doble de tamaño y 320 px, la página mide 463 px. No lo causa este ticket. | Investigado y corregido en el ticket 25. |
+
+## Tercera vuelta: ticket 25
+
+Rango revisado: `sprint-2.2..HEAD`, Today con la letra grande en una pantalla estrecha. Se pasaron `deslop`, que no cambió nada, `thermo-nuclear-code-quality-review`, sin bloqueantes, y `/code-review high` sobre `sprint-2.2..4025340`, sin hallazgos Important. La aserción añadida después a la comprobación de navegador no se ha vuelto a revisar; falla si el texto pide 14rem y pasa con los 8rem actuales.
+
+| Severidad | Fichero y línea | Hallazgo | Qué se hizo |
+|---|---|---|---|
+| Menor de calidad | `tests/browser/long-name.sh` | Los casos dependían del orden, porque el nombre corto sustituía al largo. | Corregido: cada caso pone su nombre. |
+| Menor de calidad | `public/css/app.css` | `justify-content: space-between` ya no hacía nada en la tarjeta. | Quitado. |
+| Menor de calidad | `public/css/app.css` | Los dos botones redondos repetían reglas, y solo uno impedía encogerse. | Corregido: comparten una regla. |
+| Nit | `tests/browser/long-name.sh` | La comprobación no fallaba si la barra o la tarjeta se partían a tamaño normal. | Corregido: lo comprueba con la letra de 16 px. |
+| Nit | `public/css/app.css` | Con la letra grande, el botón de marcar baja y queda a la izquierda. | Pendiente de que decida Diego. |
+| Nit | `tests/browser/long-name.sh` | El nombre `long-name` ya no describe todo lo que comprueba. | Sin cambios. |
 
 Important abiertos: 0

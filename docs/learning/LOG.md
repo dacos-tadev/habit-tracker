@@ -62,3 +62,9 @@ D: Partimos los nombres largos solo dentro de la tarjeta, en lugar de en toda la
 C: La propiedad overflow-wrap con break-word parte la palabra al pintar, pero no reduce el ancho mínimo que calcula el diseño.
 E: El script de comprobación podía seguir llegando a la base real por DB_URL; la lección es anular todas las vías de conexión.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-27 · build · Sprint 2, tercera vuelta
+D: Repartimos la barra y la tarjeta en filas con flex-wrap, en lugar de añadir media queries para pantallas pequeñas.
+C: Con flex-basis y flex-wrap, un elemento baja a otra fila cuando no cabe el ancho que pide.
+E: Di por ajeno al ticket anterior un desbordamiento que en parte empeoraba; la lección es comparar antes y después cada elemento.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE

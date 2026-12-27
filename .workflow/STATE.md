@@ -1,13 +1,14 @@
 # Estado del proyecto
 
-- **Fase:** BUILD del Sprint 2, reabierto después de su cierre para el ticket 25 (2026-12-27).
-- **Hecho:** Sprint 1, tickets 04 a 08, el 24 (único fallo de VERIFY) y el 25 (letra grande en pantalla estrecha). El 25 no está revisado.
-- **Siguiente paso:** `/cierre`, y después VERIFY del Sprint 2, empezando por el criterio 1. Además de las cuatro comprobaciones, `sh tests/browser/long-name.sh`.
+- **Fase:** BUILD del Sprint 2, tercera vuelta, cerrada (2026-12-27).
+- **Hecho:** Sprint 1, tickets 04 a 08, el 24 (único fallo de VERIFY) y el 25 (letra grande en pantalla estrecha). Revisión en `.workflow/review/sprint-2.md`.
+- **Siguiente paso:** VERIFY del Sprint 2, empezando por el criterio 1. Además de las cuatro comprobaciones, `sh tests/browser/long-name.sh`.
 
 ## Pendiente de que decida Diego
 
 - Con el correo caído, al volver a entrar la pantalla afirma haber enviado el enlace. Puede ir con el ticket 21.
 - `tsc` no revisa `scripts/perf.js`: pide `@types/node`.
+- Con la letra grande, el botón de marcar baja y queda a la izquierda. A la derecha: `margin-inline-start: auto`.
 
 ## Riesgo
 
