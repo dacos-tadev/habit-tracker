@@ -135,7 +135,7 @@ El servidor ya devuelve ese aviso y la página lo sabe enseñar: se comprobó en
 3. Puntos 3, 4, 6, 9, 14 y 15, durante el Sprint 4.
 4. Puntos 10 a 13, cuando se toque cada zona.
 
-Diego aprobó este reparto el 2026-12-28: un ticket para los puntos 1 y 2, otro previo al 13 para los puntos 5, 7 y 8, y los del tercer grupo durante el Sprint 4. Los tickets aún no están escritos.
+Diego aprobó este reparto el 2026-12-28. **Pasan al Sprint 4** los puntos 1 a 9, 14 y 15. **Quedan aplazados** los puntos 10 a 13. Los tickets aún no están escritos.
 
 ## Respuestas de Diego
 

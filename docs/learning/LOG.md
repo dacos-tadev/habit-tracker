@@ -104,3 +104,9 @@ D: Volvimos a preguntar a Diego por el móvil, en lugar de reutilizar su respues
 C: Un test que simula el vencimiento de una petición prueba el mensaje, pero no los diez segundos de espera.
 E: Con la contraseña «password» los toques del navegador de prueba no llegaban; la lección es comprobar primero que el evento llega.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · review · Sprint 3
+D: Pasamos al Sprint 4 los fallos de datos y la regla de frecuencias, en lugar de abrir otra vuelta del Sprint 3.
+C: Si dos respuestas llegan desordenadas, la pantalla enseña la última que llega, aunque sea la más antigua.
+E: Al admitir los siete días anteriores perdimos el rechazo que protegía Today a medianoche; la lección es revisar quién dependía de cada límite.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
