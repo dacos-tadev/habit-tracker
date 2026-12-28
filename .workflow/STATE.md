@@ -11,7 +11,7 @@
 
 - El calendario dice «Only one day a month.» sobre días aún diarios.
 - Sin revisar tema claro ni teclado completo.
-- Sobra `docs/verify/sprint-4-casos.php`.
+- Sobran `sprint-4-casos.php` y los dos `estado-recorte.*` de `docs/verify/`.
 
 ## Aplazado por Diego
 
