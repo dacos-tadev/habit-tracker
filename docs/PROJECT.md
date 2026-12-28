@@ -174,7 +174,7 @@ Son los comandos de `docs/checks.json`. Cada uno ejecuta un script de npm dentro
 |---|---|---|
 | `docker compose run --rm app npm run lint` | `pint --test` | `eslint` |
 | `docker compose run --rm app npm run typecheck` | `phpstan analyse` | `tsc --noEmit` |
-| `docker compose run --rm app npm run test` | `php artisan test --coverage --min=80`, y los tests de tiempo con `phpunit` sin PCOV | `node --test` |
+| `docker compose run --rm app npm run test` | `php artisan test --coverage --min=80`, y los tests de tiempo con `phpunit` sin PCOV (directo, porque `artisan test` no pasa `-d` a su proceso hijo) | `node --test` |
 | `docker compose run --rm app npm run audit` | `composer audit` | `npm audit` |
 
 La cobertura mínima del 80 % se aplica al código PHP.
