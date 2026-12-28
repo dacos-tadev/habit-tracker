@@ -122,3 +122,9 @@ D: Probamos las marcas simultáneas con peticiones HTTP paralelas, en lugar de f
 C: Una dependencia sin cambios puede empezar a fallar en audit porque los avisos se publican en cualquier momento.
 E: La primera prueba de concurrencia usaba días anteriores al hábito y no medía nada; la lección es leer las respuestas antes de contar marcas.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · build · Sprint 4, ticket 36
+D: Actualizamos solo egulias/email-validator en composer.lock, en lugar de ignorar los dos avisos de audit.
+C: Una restricción como ^4.0 en el framework permite subir a un parche sin tocar composer.json.
+E: No hubo errores; queda sin leer el cambio interno del paquete, confiando en los tests del registro.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE

@@ -1,13 +1,13 @@
 # Estado del proyecto
 
-- **Fase:** VERIFY del Sprint 4, cerrada el 2026-12-28: **FALLA** (primer ciclo).
-- **Siguiente paso:** BUILD del Sprint 4 (`fase.ps1`) para arreglar `audit`, y VERIFY de nuevo.
+- **Fase:** BUILD del Sprint 4, segundo ciclo, cerrada el 2026-12-28.
+- **Siguiente paso:** VERIFY del Sprint 4 (`fase.ps1`), si no lo hizo la tarea nocturna.
 
-## Qué falla
+## Hecho
 
-`audit` sale con 1: dos avisos altos en `egulias/email-validator` 4.0.5. Existen 4.0.6 y 4.0.7. Ticket propuesto en `docs/verify/sprint-4.md`. Los 8 criterios del sprint cumplen.
+Todos los tickets resueltos. El 36 sube `egulias/email-validator` a 4.0.7 y las cuatro comprobaciones pasan. El primer VERIFY solo falló por `audit`.
 
-## Observaciones de VERIFY
+## Observaciones de VERIFY, sin tocar
 
 - El calendario dice «Only one day a month.» sobre días aún diarios.
 - Sin revisar tema claro ni teclado completo.
@@ -20,11 +20,11 @@
 
 ## Pendiente de que decida Diego
 
-- `docs/SPRINTS.md` no lista los tickets 30 a 35.
+- `docs/SPRINTS.md` no lista los tickets 30 a 36.
 - Con el correo caído, la pantalla afirma haber enviado el enlace (con el 21).
 - `email[]` enviado a mano da 500 en Fortify.
 - `tsc` no revisa `scripts/perf.js`: pide `@types/node`.
-- Al terminar el MVP: `README.md` y ficheros del flujo.
+- Tras el MVP: `README.md` y ficheros del flujo.
 
 ## Decisiones vivas
 

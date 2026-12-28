@@ -22,4 +22,8 @@ Rango revisado: `fase-review..HEAD` (tickets 31, 32, 33, 13, 14, 34 y 35). Se pa
 | Menor de calidad | `resources/views/components/habit-edit.blade.php` | Repite a mano el componente de campo. | Pendiente, con la reforma del formulario. |
 | Comportamiento | `app/Http/Controllers/TodayController.php` | Un mensual desmarcado y vuelto a tocar sin recargar conserva el día anterior. | Se queda así, por decisión de Diego. |
 
+## Segundo ciclo de BUILD (ticket 36)
+
+Rango revisado: `fase-verify.7..HEAD`, que es solo el commit `ce1c0fa`: `egulias/email-validator` pasa de 4.0.5 a 4.0.7 en `composer.lock`, sin código de la aplicación. `deslop` no encontró nada que limpiar, `thermo-nuclear-code-quality-review` lo aprobó sin hallazgos y `/code-review high` no encontró fallos. Ninguna de las tres revisiones leyó el código del paquete entre las dos versiones. Sobre ese commit, `lint`, `typecheck`, `test` y `audit` terminan con código 0.
+
 Important abiertos: 0
