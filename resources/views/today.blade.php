@@ -70,6 +70,8 @@
                     'type' => $rejected && old('type') === 'monthly' ? 'monthly' : 'weekly',
                     'days' => $rejected ? array_map(intval(...), (array) old('days', [])) : \App\Domain\Frequency::EVERY_DAY,
                     'daysError' => $daysError,
+                    // Con el nombre también mal, el foco va al nombre, que está antes.
+                    'focusDays' => ! $errors->has('name'),
                 ])
             </details>
             <button type="submit">Add habit</button>

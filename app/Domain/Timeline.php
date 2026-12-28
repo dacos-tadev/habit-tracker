@@ -113,70 +113,52 @@ final class Timeline
     }
 
     /**
-     * La frecuencia que vale un día, o null si el hábito todavía no existía.
+     * El tramo en el que el hábito es semanal o mensual sin interrupción y en el que cae $date.
+     * Cambiar los días no lo corta; cambiar de tipo, sí.
+     *
+     * @return array{monthly: bool, since: string, until: ?string} `until` es null si no tiene fin.
      */
-    public function frequencyOn(string $date): ?Frequency
-    {
-        $valid = null;
-        foreach ($this->frequencies as $start => $frequency) {
-            if ($start > $date) {
-                break;
-            }
-            $valid = $frequency;
-        }
-
-        return $valid;
-    }
-
-    /**
-     * Desde qué día el hábito es semanal o mensual sin interrupción, visto en $date. Cambiar los
-     * días no corta el tramo; cambiar de tipo, sí.
-     */
-    public function typeSince(string $date): string
+    public function typeOn(string $date): array
     {
         $since = $this->firstDay();
         $monthly = $this->frequencies[$since]->isMonthly();
 
         foreach ($this->frequencies as $start => $frequency) {
+            if ($frequency->isMonthly() === $monthly) {
+                continue;
+            }
             if ($start > $date) {
-                break;
+                return ['monthly' => $monthly, 'since' => $since, 'until' => gmdate('Y-m-d', strtotime("$start UTC") - 86400)];
             }
-            if ($frequency->isMonthly() !== $monthly) {
-                $since = $start;
-                $monthly = $frequency->isMonthly();
-            }
+            $since = $start;
+            $monthly = $frequency->isMonthly();
         }
 
-        return $since;
+        return ['monthly' => $monthly, 'since' => $since, 'until' => null];
     }
 
     /**
-     * El mes de $date en un hábito mensual: en él cabe una sola marca. Se recorta a los días en que
-     * es mensual, porque lo marcado antes o después del cambio de tipo no cumple el mes.
+     * Los días que cumple una sola marca, con $date entre ellos: en un hábito semanal, ese día; en
+     * uno mensual, el mes. El mes se recorta al tramo en que es mensual, porque lo marcado antes o
+     * después del cambio de tipo no lo cumple.
      *
-     * @return ?array{string, string} El primer y el último día, o null si ese día no es mensual.
+     * @return array{string, string} El primer y el último día.
      */
-    public function monthOf(string $date): ?array
+    public function occasionOf(string $date): array
     {
-        if (! $this->frequencyOn($date)?->isMonthly()) {
-            return null;
+        ['monthly' => $monthly, 'since' => $since, 'until' => $until] = $this->typeOn($date);
+        if (! $monthly) {
+            return [$date, $date];
         }
 
-        $from = max(substr($date, 0, 7).'-01', $this->typeSince($date));
-        $to = gmdate('Y-m-t', strtotime("$date UTC"));
-        foreach ($this->frequencies as $start => $frequency) {
-            if ($start > $date && ! $frequency->isMonthly()) {
-                $to = min($to, gmdate('Y-m-d', strtotime("$start UTC") - 86400));
-                break;
-            }
-        }
+        $end = gmdate('Y-m-t', strtotime("$date UTC"));
 
-        return [$from, $to];
+        return [max(substr($date, 0, 7).'-01', $since), $until === null ? $end : min($end, $until)];
     }
 
     public function isDue(string $date): bool
     {
-        // Un día es un rango de un día: hay una sola forma de saber qué frecuencia vale.
+        // Un día es un rango de un día: así isDue() y dueDates() no pueden discrepar.
         return iterator_to_array($this->dueDates($date, $date), false) !== [];
     }
 }

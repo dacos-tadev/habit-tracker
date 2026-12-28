@@ -47,15 +47,15 @@ final readonly class Calendar
             if (! isset($due[$date])) {
                 return DayState::Off;
             }
-            $period = $timeline->monthOf($date);
-            if ($period === null) {
-                return $date === $today ? DayState::Pending : DayState::Missed;
-            }
-            // Hoy queda pendiente mientras el mes no esté cumplido otro día.
-            [$from, $to] = $period;
-            $others = array_filter(array_keys($done), fn (string $other) => $other !== $date && $other >= $from && $other <= $to);
+            // Hoy queda pendiente salvo que la marca de otro día ya lo cumpla: la del mes.
+            if ($date === $today) {
+                [$from, $to] = $timeline->occasionOf($date);
+                $others = array_filter(array_keys($done), fn (string $other) => $other !== $date && $other >= $from && $other <= $to);
 
-            return $date === $today && $others === [] ? DayState::Pending : DayState::Open;
+                return $others === [] ? DayState::Pending : DayState::Open;
+            }
+
+            return $timeline->typeOn($date)['monthly'] ? DayState::Open : DayState::Missed;
         };
 
         $days = [];

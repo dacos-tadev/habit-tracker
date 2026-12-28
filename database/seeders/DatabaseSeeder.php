@@ -97,7 +97,7 @@ class DatabaseSeeder extends Seeder
                 foreach ($timeline->dueDates($yesterday) as $date) {
                     $ago = (int) CarbonImmutable::parse($date, 'UTC')->diffInDays($today);
                     // Un reparto fijo, no aleatorio: los mismos datos cada vez.
-                    $done = $timeline->frequencyOn($date)?->isMonthly()
+                    $done = $timeline->typeOn($date)['monthly']
                         // Una marca al mes como mucho: cada hábito, su día.
                         ? (int) substr($date, 8) === 1 + crc32($name) % 28 && crc32("$name $ago") % 100 < $rate
                         : $ago <= $run || crc32("$name $ago") % 100 < $rate;

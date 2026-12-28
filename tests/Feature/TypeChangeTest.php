@@ -131,4 +131,14 @@ class TypeChangeTest extends TestCase
         $this->assertNull($this->habit->frequencies()->orderByDesc('effective_from')->first()?->weekdays);
         $this->get('/')->assertSee('Change to weekly?');
     }
+
+    public function test_a_list_sent_by_hand_does_not_break_the_page_with_the_warning(): void
+    {
+        $url = "/habits/{$this->habit->id}";
+
+        $this->from('/')->followingRedirects()->put($url, ['habit_name' => 'Read', 'type' => 'monthly', 'loaded' => ['x']])
+            ->assertOk();
+
+        $this->assertCount(1, $this->habit->frequencies()->get());
+    }
 }

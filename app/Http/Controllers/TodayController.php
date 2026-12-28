@@ -25,14 +25,13 @@ class TodayController
                 }
                 $dates = $done[$habit->id] ?? [];
                 // Uno mensual sigue hecho todo el mes, con la marca del día en que se cumplió.
-                $month = $timeline->monthOf($today);
-                [$from, $to] = $month ?? [$today, $today];
+                [$from, $to] = $timeline->occasionOf($today);
                 $doneOn = array_values(array_filter($dates, fn (string $date) => $date >= $from && $date <= $to))[0] ?? null;
 
                 return [
                     'habit' => $habit,
                     'frequency' => $timeline->latest(),
-                    'monthly' => $month !== null,
+                    'monthly' => $timeline->typeOn($today)['monthly'],
                     'done' => $doneOn !== null,
                     // El día que se marca o se desmarca con el botón.
                     'date' => $doneOn ?? $today,

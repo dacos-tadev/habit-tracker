@@ -135,36 +135,35 @@ class TimelineTest extends TestCase
         $this->assertSame(['2026-03-09', '2026-03-11', '2026-03-16'], $timeline->markableDates('2026-03-16'));
     }
 
-    /**
-     * Diario desde el 10 de enero; mensual desde el 15 de marzo; lunes desde el 20 de mayo.
-     *
-     * @param  ?array{string, string}  $period
-     */
-    #[TestWith(['2026-02-01', null])] // semanal: no hay mes que cumplir
-    #[TestWith(['2026-03-20', ['2026-03-15', '2026-03-31']])] // desde que es mensual
-    #[TestWith(['2026-04-01', ['2026-04-01', '2026-04-30']])]
-    #[TestWith(['2026-05-01', ['2026-05-01', '2026-05-19']])] // hasta que deja de serlo
-    #[TestWith(['2026-05-20', null])]
-    public function test_the_month_of_a_monthly_habit(string $date, ?array $period): void
+    /** Diario desde el 10 de enero; mensual desde el 15 de marzo; lunes desde el 20 de mayo. */
+    private function switching(): Timeline
     {
-        $timeline = new Timeline([
+        return new Timeline([
             '2026-01-10' => new Frequency(Frequency::EVERY_DAY),
+            '2026-02-01' => new Frequency([1]), // cambiar los días no corta el tramo
             '2026-03-15' => Frequency::monthly(),
             '2026-05-20' => new Frequency([1]),
         ]);
-
-        $this->assertSame($period, $timeline->monthOf($date));
     }
 
-    public function test_the_type_counts_from_the_last_switch_already_in_force(): void
+    /**
+     * @param  array{string, string}  $occasion
+     */
+    #[TestWith(['2026-02-02', ['2026-02-02', '2026-02-02']])] // semanal: el propio día
+    #[TestWith(['2026-03-20', ['2026-03-15', '2026-03-31']])] // el mes, desde que es mensual
+    #[TestWith(['2026-04-01', ['2026-04-01', '2026-04-30']])]
+    #[TestWith(['2026-05-01', ['2026-05-01', '2026-05-19']])] // hasta que deja de serlo
+    #[TestWith(['2026-05-25', ['2026-05-25', '2026-05-25']])]
+    public function test_the_days_that_one_mark_fulfils(string $date, array $occasion): void
     {
-        $timeline = new Timeline([
-            '2026-01-10' => new Frequency(Frequency::EVERY_DAY),
-            '2026-02-01' => new Frequency([1]), // cambiar los días no corta
-            '2026-03-15' => Frequency::monthly(),
-        ]);
+        $this->assertSame($occasion, $this->switching()->occasionOf($date));
+    }
 
-        $this->assertSame('2026-01-10', $timeline->typeSince('2026-03-14'));
-        $this->assertSame('2026-03-15', $timeline->typeSince('2026-03-15'));
+    #[TestWith(['2026-03-14', false, '2026-01-10', '2026-03-14'])]
+    #[TestWith(['2026-03-15', true, '2026-03-15', '2026-05-19'])]
+    #[TestWith(['2026-06-01', false, '2026-05-20', null])] // el último tramo no tiene fin
+    public function test_the_type_holds_from_the_last_switch_until_the_next(string $date, bool $monthly, string $since, ?string $until): void
+    {
+        $this->assertSame(['monthly' => $monthly, 'since' => $since, 'until' => $until], $this->switching()->typeOn($date));
     }
 }

@@ -156,4 +156,12 @@ class MonthlyHabitTest extends TestCase
 
         $this->assertLessThanOrEqual(8, $this->queriesFor($this->user, '/'));
     }
+
+    public function test_with_the_name_and_the_days_wrong_only_the_name_takes_the_focus(): void
+    {
+        $content = (string) $this->from('/')->followingRedirects()->post('/habits', ['name' => ' ', 'type' => 'weekly'])->getContent();
+
+        preg_match('/<dialog id="new-habit".*?<\/dialog>/s', $content, $dialog);
+        $this->assertSame(1, substr_count($dialog[0], ' autofocus'));
+    }
 }

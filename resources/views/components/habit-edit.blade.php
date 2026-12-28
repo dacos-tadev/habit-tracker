@@ -1,5 +1,5 @@
-{{-- El nombre y la frecuencia de un hábito. Sale en la pantalla del hábito y, en Today, una sola vez:
-     vacío, en la plantilla que se rellena con los datos de la tarjeta que se abre. --}}
+{{-- El nombre y la frecuencia de un hábito. Sale en la pantalla del hábito y en Today: vacío, en la
+     plantilla que se rellena al abrir una tarjeta, y relleno en la de un guardado rechazado. --}}
 @props(['habit' => null, 'frequency' => new \App\Domain\Frequency(\App\Domain\Frequency::EVERY_DAY)])
 @php
     $bag = $habit ? $errors->getBag("habit{$habit->id}") : new \Illuminate\Support\MessageBag;

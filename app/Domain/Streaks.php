@@ -17,10 +17,10 @@ final readonly class Streaks
      */
     public static function of(Timeline $timeline, array $doneDates, string $today): self
     {
-        $since = $timeline->typeSince($today);
-        // Una ocasión es un día, 'Y-m-d', o un mes, 'Y-m'. Solo el mensual tiene que recortar las
-        // fechas: se evita en los demás, porque esto se repite con años de historial en cada Today.
-        $monthly = $timeline->frequencyOn($today)?->isMonthly() === true;
+        ['monthly' => $monthly, 'since' => $since] = $timeline->typeOn($today);
+        // Una ocasión es un día, 'Y-m-d', o un mes, 'Y-m'. Timeline::occasionOf() la da como rango,
+        // pero pedirlo día a día es caro: esto se repite con años de historial en cada Today. Solo
+        // el mensual tiene que recortar las fechas.
         $month = fn (string $date) => substr($date, 0, 7);
         // Las marcas de antes de ser mensual no cumplen el mes en que cambió.
         $done = array_fill_keys(

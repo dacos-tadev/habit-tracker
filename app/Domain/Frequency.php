@@ -16,7 +16,7 @@ final readonly class Frequency
     private ?int $bits;
 
     /**
-     * @param  ?array<int>  $days  null es mensual: se construye con monthly().
+     * @param  ?array<int>  $days  null es mensual, como monthly().
      */
     public function __construct(?array $days)
     {

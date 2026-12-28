@@ -49,9 +49,10 @@ class Habit extends Model
     public function markDone(string $date, string $today): ?string
     {
         return $this->writeIfMarkable($date, $today, function (Timeline $timeline) use ($date) {
-            $month = $timeline->monthOf($date);
-            $taken = $month === null ? null
-                : $this->completions()->whereBetween('date', $month)->where('date', '!=', $date)->first();
+            [$from, $to] = $timeline->occasionOf($date);
+            // Con un solo día no puede haber otra marca: se ahorra la consulta.
+            $taken = $from === $to ? null
+                : $this->completions()->whereBetween('date', [$from, $to])->where('date', '!=', $date)->first();
             if ($taken !== null) {
                 $day = gmdate('j F', strtotime("$taken->date UTC"));
 

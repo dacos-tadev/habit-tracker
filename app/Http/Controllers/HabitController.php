@@ -62,6 +62,8 @@ class HabitController
         // Los errores van en una bolsa propia del hábito: se enseñan en su tarjeta, no en la de otro.
         $data = $request->validateWithBag("habit{$habit->id}", [
             'habit_name' => ['required', 'string', 'max:100'],
+            // Se guarda en la sesión y lo repite el aviso de cambio de tipo: solo puede ser texto.
+            'loaded' => ['nullable', 'string'],
             ...$this->frequencyRules('required'),
         ], self::FREQUENCY_MESSAGES, ['habit_name' => 'name', 'days.*' => 'day']);
 
