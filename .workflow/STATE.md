@@ -1,14 +1,17 @@
 # Estado del proyecto
 
-- **Fase:** BUILD del Sprint 4, cerrada el 2026-12-28. Hechos los tickets 31 a 35, 13 y 14.
-- **Siguiente paso:** VERIFY del Sprint 4 (`fase.ps1`).
+- **Fase:** VERIFY del Sprint 4, cerrada el 2026-12-28 con resultado **FALLA** (primer ciclo).
+- **Siguiente paso:** BUILD del Sprint 4 (`fase.ps1`): arreglar `audit`. Después, VERIFY de nuevo.
 
-## Para VERIFY
+## Qué falla
 
-- `perf@example.com` recreada con el caso de la línea `perf:`. p95 de Today: 220 ms.
-- `demo@example.com` sigue sin hábitos mensuales.
-- Falta que Diego confirme en el móvil que las dos secciones se distinguen.
+`audit` sale con 1: dos avisos altos en `egulias/email-validator` 4.0.5, publicados el 28-12. Existen la 4.0.6 y la 4.0.7. Ticket propuesto en `docs/verify/sprint-4.md`. Los 8 criterios del sprint cumplen; Diego confirmó el del móvil.
+
+## Observaciones de VERIFY
+
+- Recién pasado a mensual, el calendario dice «Only one day a month.» aunque los días anteriores siguen la regla diaria.
 - Sin revisar el tema claro ni el teclado completo.
+- `docs/verify/sprint-4-casos.php` es un sobrante que Diego puede borrar.
 - Nits pendientes en `.workflow/review/sprint-4.md`.
 
 ## Aplazado por Diego

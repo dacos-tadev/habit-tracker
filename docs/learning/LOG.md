@@ -116,3 +116,9 @@ D: Guardamos las vistas compiladas en una carpeta por usuario, en lugar de una c
 C: Cambiar la fecha de un fichero con touch exige ser su dueño; tener permiso sobre la carpeta no basta.
 E: El calendario mensual ofrecía días imposibles de marcar; la lección es probar también el mes ya cerrado por una marca antigua.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · verify · Sprint 4
+D: Probamos las marcas simultáneas con peticiones HTTP paralelas, en lugar de fiarnos del test del bloqueo.
+C: Una dependencia sin cambios puede empezar a fallar en audit porque los avisos se publican en cualquier momento.
+E: La primera prueba de concurrencia usaba días anteriores al hábito y no medía nada; la lección es leer las respuestas antes de contar marcas.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
