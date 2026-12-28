@@ -18,25 +18,30 @@ final readonly class Streaks
     public static function of(Timeline $timeline, array $doneDates, string $today): self
     {
         $since = $timeline->typeSince($today);
-        // Una ocasión es un día, 'Y-m-d', o un mes, 'Y-m'.
-        $length = $timeline->frequencyOn($today)?->isMonthly() ? 7 : 10;
-
-        $done = [];
-        foreach ($doneDates as $date) {
-            if ($date >= $since) {
-                $done[substr($date, 0, $length)] = true;
-            }
-        }
-        $occasions = [];
-        foreach ($timeline->dueDates($today, $since) as $date) {
-            $occasions[substr($date, 0, $length)] = true;
-        }
+        // Una ocasión es un día, 'Y-m-d', o un mes, 'Y-m'. Solo el mensual tiene que recortar las
+        // fechas: se evita en los demás, porque esto se repite con años de historial en cada Today.
+        $monthly = $timeline->frequencyOn($today)?->isMonthly() === true;
+        $month = fn (string $date) => substr($date, 0, 7);
+        // Las marcas de antes de ser mensual no cumplen el mes en que cambió.
+        $done = array_fill_keys(
+            $monthly ? array_map($month, array_filter($doneDates, fn (string $date) => $date >= $since)) : $doneDates,
+            true,
+        );
+        $ongoing = $monthly ? $month($today) : $today;
 
         $current = $best = 0;
-        foreach (array_keys($occasions) as $occasion) {
+        $previous = null;
+        foreach ($timeline->dueDates($today, $since) as $date) {
+            $occasion = $monthly ? $month($date) : $date;
+            // Un mes tiene muchos días y cuenta una vez.
+            if ($occasion === $previous) {
+                continue;
+            }
+            $previous = $occasion;
+
             if (isset($done[$occasion])) {
                 $best = max($best, ++$current);
-            } elseif ($occasion !== substr($today, 0, $length)) {
+            } elseif ($occasion !== $ongoing) {
                 // El día o el mes en curso no rompe la racha mientras no termine.
                 $current = 0;
             }
