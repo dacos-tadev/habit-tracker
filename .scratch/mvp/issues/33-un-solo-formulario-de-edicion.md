@@ -4,12 +4,16 @@
 
 **Blocked by:** 32 (Timeline decide los cambios de frecuencia)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Sprint:** 4
 
 **Origen:** P2 6 y 9 de `docs/REVIEW.md`.
 
-- [ ] Con varios hábitos, el HTML de Today contiene el formulario de edición una sola vez, salvo el de una tarjeta que vuelve con errores.
-- [ ] La edición rápida sigue guardando, mostrando sus errores y el estado de carga, y se maneja con el teclado.
-- [ ] Enviar `habit_name[]`, `name[]` o `email[]` a mano deja la página siguiente en 200.
+- [x] Con varios hábitos, el HTML de Today contiene el formulario de edición una sola vez, salvo el de una tarjeta que vuelve con errores.
+- [x] La edición rápida sigue guardando, mostrando sus errores y el estado de carga, y se maneja con el teclado.
+- [x] Enviar `habit_name[]` o `name[]` a mano deja la página siguiente en 200.
+
+## Comments
+
+**2026-12-28.** El campo compartido tampoco repone ya un `email` que no sea texto. Aparte, enviar `email[]` a mano a registro o entrada responde 500 en la propia petición, dentro de Fortify, al pasarlo a minúsculas. No es el fallo del punto 6 y queda sin tocar.

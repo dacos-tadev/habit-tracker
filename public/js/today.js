@@ -1,6 +1,7 @@
 import { showStreaks, toggle } from './completion.js';
 import { watchDay } from './day.js';
 import './dialogs.js';
+import { showBusy } from './forms.js';
 import { send } from './request.js';
 
 // La pone watchDay al final; hasta entonces no hay día que comprobar.
@@ -21,10 +22,38 @@ for (const button of document.querySelectorAll('button[data-url]')) {
     });
 }
 
+const template = /** @type {HTMLTemplateElement | null} */ (document.getElementById('edit-form'));
+
+/**
+ * El formulario de la página, relleno con los datos de la tarjeta.
+ *
+ * @param {HTMLElement} panel
+ */
+function addForm(panel) {
+    const form = /** @type {HTMLFormElement} */ (template?.content.firstElementChild?.cloneNode(true));
+    const { action, name, frequency } = panel.dataset;
+    const field = /** @type {HTMLInputElement} */ (form.querySelector('[name="habit_name"]'));
+
+    form.setAttribute('action', /** @type {string} */ (action));
+    field.value = /** @type {string} */ (name);
+    // Varias tarjetas pueden estar abiertas: cada campo necesita su propio id.
+    field.id = `${panel.id}-name`;
+    /** @type {HTMLLabelElement} */ (form.querySelector('label')).htmlFor = field.id;
+    /** @type {HTMLInputElement} */ (form.querySelector('[name="loaded"]')).value = /** @type {string} */ (frequency);
+    const days = /** @type {string} */ (frequency).split(',');
+    for (const day of /** @type {NodeListOf<HTMLInputElement>} */ (form.querySelectorAll('[name="days[]"]'))) {
+        day.checked = days.includes(day.value);
+    }
+
+    panel.prepend(form);
+    showBusy(form);
+}
+
 // La edición rápida se despliega dentro de su tarjeta.
 for (const opener of document.querySelectorAll('button[aria-controls]')) {
     const panel = /** @type {HTMLElement} */ (document.getElementById(opener.getAttribute('aria-controls') ?? ''));
     opener.addEventListener('click', () => {
+        if (!panel.querySelector('form')) addForm(panel);
         panel.hidden = !panel.hidden;
         opener.setAttribute('aria-expanded', String(!panel.hidden));
     });

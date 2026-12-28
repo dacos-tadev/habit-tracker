@@ -162,12 +162,34 @@ class HabitEditTest extends TestCase
         $this->putJson("/habits/{$this->habit->id}/completions/2026-03-16");
         $this->save([self::FRIDAY]);
 
-        foreach (['/', "/habits/{$this->habit->id}"] as $url) {
-            $this->get($url)
-                ->assertSee('value="Read"', false)
-                ->assertSee('value="5" checked', false)
-                ->assertDontSee('value="1" checked', false);
-        }
+        // Today no repite el formulario: la tarjeta lleva los datos con los que se rellena.
+        $this->travel(4)->days(); // viernes
+        $this->get('/')->assertSee('data-name="Read"', false)->assertSee('data-frequency="5"', false);
+        $this->get("/habits/{$this->habit->id}")
+            ->assertSee('value="Read"', false)
+            ->assertSee('value="5" checked', false)
+            ->assertDontSee('value="1" checked', false);
+    }
+
+    public function test_today_has_the_edit_form_only_once(): void
+    {
+        $this->user->addHabit('Walk');
+        $this->user->addHabit('Swim');
+
+        $content = (string) $this->get('/')->getContent();
+
+        $this->assertSame(1, substr_count($content, 'data-busy="Saving…"'));
+        $this->assertSame(1, preg_match('/<template id="edit-form">.*data-busy="Saving…".*<\/template>/s', $content));
+    }
+
+    public function test_a_name_sent_as_a_list_does_not_break_the_next_page(): void
+    {
+        $url = "/habits/{$this->habit->id}";
+
+        $this->from($url)->followingRedirects()->put($url, ['habit_name' => ['x'], 'days' => [1]])
+            ->assertOk()
+            ->assertSee('value="Read"', false);
+        $this->from('/')->followingRedirects()->post('/habits', ['name' => ['x']])->assertOk();
     }
 
     /**
@@ -183,7 +205,7 @@ class HabitEditTest extends TestCase
 
     public function test_changing_only_the_name_from_an_old_screen_keeps_the_new_days(): void
     {
-        $this->get('/')->assertSee('name="loaded" value="1,3"', false);
+        $this->get('/')->assertSee('data-frequency="1,3"', false);
         $this->save([self::FRIDAY]); // desde el otro dispositivo
         $before = $this->history();
 

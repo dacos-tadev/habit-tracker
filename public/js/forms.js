@@ -3,7 +3,12 @@ for (const input of document.querySelectorAll('input[data-timezone]')) {
     /** @type {HTMLInputElement} */ (input).value = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
 }
 
-for (const form of document.querySelectorAll('form[data-busy]')) {
+/**
+ * El estado de carga de un formulario. Today lo pide también para los que crea al abrir una tarjeta.
+ *
+ * @param {Element} form
+ */
+export function showBusy(form) {
     const button = /** @type {HTMLButtonElement} */ (form.querySelector('button[type="submit"]'));
     const label = button.textContent;
 
@@ -18,3 +23,5 @@ for (const form of document.querySelectorAll('form[data-busy]')) {
         button.textContent = label;
     });
 }
+
+for (const form of document.querySelectorAll('form[data-busy]')) showBusy(form);

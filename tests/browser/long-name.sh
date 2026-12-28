@@ -24,8 +24,11 @@ check() {
     result=$(agent-browser --session "$session" eval "(() => {
         document.documentElement.style.fontSize = '$2px';
         const title = document.querySelector('.habit h2 span');
-        // La tarjeta se mide con la edición rápida abierta.
-        document.querySelector('.quick-edit').hidden = false;
+        // La tarjeta se mide con la edición rápida abierta. El módulo que la rellena no carga en un
+        // fichero suelto: se pone el formulario de la plantilla.
+        const panel = document.querySelector('.quick-edit');
+        if (!panel.querySelector('form')) panel.prepend(document.querySelector('template').content.cloneNode(true));
+        panel.hidden = false;
         title.textContent = '$3' || 'W'.repeat(100);
         document.querySelector('.card-alert').textContent = 'The server did not respond. Reload the page to check if the change was saved.';
         const width = document.documentElement.clientWidth;

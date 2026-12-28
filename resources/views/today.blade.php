@@ -41,8 +41,18 @@
                             <x-icon name="check" />
                         </button>
                         <p class="card-alert" role="alert" data-alert></p>
-                        <div class="quick-edit" id="edit-{{ $habit->id }}" @if (! $open) hidden @endif>
-                            <x-habit-edit :habit="$habit" :frequency="$frequency" />
+                        {{-- El formulario se pone aquí al abrir la tarjeta; el de un guardado rechazado ya viene. --}}
+                        <div
+                            class="quick-edit"
+                            id="edit-{{ $habit->id }}"
+                            data-action="{{ route('habits.update', $habit, false) }}"
+                            data-name="{{ $habit->name }}"
+                            data-frequency="{{ $frequency->code() }}"
+                            @if (! $open) hidden @endif
+                        >
+                            @if ($open)
+                                <x-habit-edit :habit="$habit" :frequency="$frequency" />
+                            @endif
                             <a href="{{ route('habits.show', $habit, false) }}">History</a>
                         </div>
                     </li>
@@ -61,6 +71,10 @@
             </div>
         @endif
     </main>
+
+    <template id="edit-form">
+        <x-habit-edit />
+    </template>
 
     <dialog id="new-habit" aria-labelledby="new-habit-title" @if ($errors->has('name')) data-autoopen @endif>
         <h2 id="new-habit-title">New habit</h2>
