@@ -28,9 +28,9 @@ class CompletionController
     /**
      * Las rachas nuevas, calculadas hasta hoy sea cual sea el día que se ha escrito.
      */
-    private function answer(bool $saved, Habit $habit, string $today): JsonResponse
+    private function answer(?string $refused, Habit $habit, string $today): JsonResponse
     {
-        abort_unless($saved, 422, 'This day can no longer be marked. Reload the page.');
+        abort_if($refused !== null, 422, (string) $refused);
 
         return response()->json(Streaks::of($habit->timeline(), Completion::datesOf($habit->id), $today));
     }

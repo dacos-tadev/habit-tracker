@@ -12,7 +12,8 @@ final readonly class Calendar
      * @param  array<string, DayState>  $days  Todos los días del mes, en orden.
      * @param  ?string  $previous  El mes anterior, si se puede ver.
      * @param  ?string  $next  El siguiente, si se puede ver.
-     * @param  list<string>  $markable  Los días de este mes que se pueden corregir.
+     * @param  array<string, DayState>  $markable  Los días de este mes que se pueden corregir, con
+     *                                             el estado que tienen sin marca.
      */
     private function __construct(
         public string $month,
@@ -41,15 +42,34 @@ final readonly class Calendar
         $done = array_fill_keys($doneDates, true);
         $due = array_fill_keys(iterator_to_array($timeline->dueDates($end, "$month-01"), false), true);
 
+        // El estado de un día pasado o de hoy si no tiene marca.
+        $unmarked = function (string $date) use ($timeline, $due, $done, $today): DayState {
+            if (! isset($due[$date])) {
+                return DayState::Off;
+            }
+            $period = $timeline->monthOf($date);
+            if ($period === null) {
+                return $date === $today ? DayState::Pending : DayState::Missed;
+            }
+            // Hoy queda pendiente mientras el mes no esté cumplido otro día.
+            [$from, $to] = $period;
+            $others = array_filter(array_keys($done), fn (string $other) => $other !== $date && $other >= $from && $other <= $to);
+
+            return $date === $today && $others === [] ? DayState::Pending : DayState::Open;
+        };
+
         $days = [];
         for ($day = $start, $date = "$month-01"; $date <= $end; $day += 86400, $date = gmdate('Y-m-d', $day)) {
             $days[$date] = match (true) {
                 $date > $today => DayState::Future,
                 isset($done[$date]) => DayState::Done,
-                ! isset($due[$date]) => DayState::Off,
-                $date === $today => DayState::Pending,
-                default => DayState::Missed,
+                default => $unmarked($date),
             };
+        }
+
+        $markable = [];
+        foreach (array_intersect($timeline->markableDates($today), array_keys($days)) as $date) {
+            $markable[$date] = $unmarked($date);
         }
 
         return new self(
@@ -57,7 +77,7 @@ final readonly class Calendar
             $days,
             $month > $first ? gmdate('Y-m', strtotime('-1 month', $start)) : null,
             $month < $current ? gmdate('Y-m', strtotime('+1 month', $start)) : null,
-            array_values(array_intersect(array_keys($days), $timeline->markableDates($today))),
+            $markable,
         );
     }
 }

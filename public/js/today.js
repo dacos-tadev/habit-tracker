@@ -40,9 +40,12 @@ function addForm(panel) {
     field.id = `${panel.id}-name`;
     /** @type {HTMLLabelElement} */ (form.querySelector('label')).htmlFor = field.id;
     /** @type {HTMLInputElement} */ (form.querySelector('[name="loaded"]')).value = /** @type {string} */ (frequency);
+    const monthly = frequency === 'monthly';
+    /** @type {HTMLInputElement} */ (form.querySelector(`[name="type"][value="${monthly ? 'monthly' : 'weekly'}"]`)).checked = true;
+    // Los días de uno mensual se quedan todos marcados, por si pasa a semanal.
     const days = /** @type {string} */ (frequency).split(',');
     for (const day of /** @type {NodeListOf<HTMLInputElement>} */ (form.querySelectorAll('[name="days[]"]'))) {
-        day.checked = days.includes(day.value);
+        day.checked = monthly || days.includes(day.value);
     }
 
     panel.prepend(form);

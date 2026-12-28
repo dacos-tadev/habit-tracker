@@ -66,4 +66,31 @@ class CalendarTest extends TestCase
 
         $this->assertSame([$month, $previous, $next], [$calendar->month, $calendar->previous, $calendar->next]);
     }
+
+    // Mensual desde el 9 de marzo; hoy es 16.
+    /**
+     * @param  list<string>  $done
+     */
+    #[TestWith([[], '2026-03-08', DayState::Off])]
+    #[TestWith([[], '2026-03-10', DayState::Open])] // ni fallado ni sin programar
+    #[TestWith([[], '2026-03-16', DayState::Pending])]
+    #[TestWith([['2026-03-10'], '2026-03-10', DayState::Done])]
+    #[TestWith([['2026-03-10'], '2026-03-16', DayState::Open])] // el mes ya está cumplido
+    #[TestWith([[], '2026-03-17', DayState::Future])]
+    public function test_the_days_of_a_monthly_habit(array $done, string $date, DayState $state): void
+    {
+        $calendar = Calendar::of(new Timeline(['2026-03-09' => Frequency::monthly()]), $done, '2026-03-16', '2026-03');
+
+        $this->assertSame($state, $calendar->days[$date]);
+    }
+
+    public function test_each_day_that_can_be_tapped_knows_how_it_looks_unmarked(): void
+    {
+        $calendar = Calendar::of($this->timeline(), ['2026-03-16'], '2026-03-16', '2026-03');
+
+        $this->assertSame(
+            ['2026-03-09' => DayState::Missed, '2026-03-11' => DayState::Missed, '2026-03-16' => DayState::Pending],
+            $calendar->markable,
+        );
+    }
 }

@@ -104,6 +104,68 @@ final class Timeline
         return iterator_to_array($this->dueDates($today, $from), false);
     }
 
+    /**
+     * La frecuencia que vale un día, o null si el hábito todavía no existía.
+     */
+    public function frequencyOn(string $date): ?Frequency
+    {
+        $valid = null;
+        foreach ($this->frequencies as $start => $frequency) {
+            if ($start > $date) {
+                break;
+            }
+            $valid = $frequency;
+        }
+
+        return $valid;
+    }
+
+    /**
+     * Desde qué día el hábito es semanal o mensual sin interrupción, visto en $date. Cambiar los
+     * días no corta el tramo; cambiar de tipo, sí.
+     */
+    public function typeSince(string $date): string
+    {
+        $since = $this->firstDay();
+        $monthly = $this->frequencies[$since]->isMonthly();
+
+        foreach ($this->frequencies as $start => $frequency) {
+            if ($start > $date) {
+                break;
+            }
+            if ($frequency->isMonthly() !== $monthly) {
+                $since = $start;
+                $monthly = $frequency->isMonthly();
+            }
+        }
+
+        return $since;
+    }
+
+    /**
+     * El mes de $date en un hábito mensual: en él cabe una sola marca. Se recorta a los días en que
+     * es mensual, porque lo marcado antes o después del cambio de tipo no cumple el mes.
+     *
+     * @return ?array{string, string} El primer y el último día, o null si ese día no es mensual.
+     */
+    public function monthOf(string $date): ?array
+    {
+        if (! $this->frequencyOn($date)?->isMonthly()) {
+            return null;
+        }
+
+        $from = max(substr($date, 0, 7).'-01', $this->typeSince($date));
+        $to = gmdate('Y-m-t', strtotime("$date UTC"));
+        foreach ($this->frequencies as $start => $frequency) {
+            if ($start > $date && ! $frequency->isMonthly()) {
+                $to = min($to, gmdate('Y-m-d', strtotime("$start UTC") - 86400));
+                break;
+            }
+        }
+
+        return [$from, $to];
+    }
+
     public function isDue(string $date): bool
     {
         // Un día es un rango de un día: hay una sola forma de saber qué frecuencia vale.

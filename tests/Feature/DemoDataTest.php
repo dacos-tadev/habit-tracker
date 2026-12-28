@@ -37,19 +37,30 @@ class DemoDataTest extends TestCase
         $this->assertSame(['Mine'], $other->habits()->pluck('name')->all());
         $this->assertDatabaseCount('users', 3);
 
-        // La cuenta de medida: 20 hábitos diarios con 3 años de historial.
+        // La cuenta de medida: 20 hábitos con 3 años de historial, 5 de ellos mensuales, y 10
+        // cambios de frecuencia cada uno.
         $perf = User::where('email', 'perf@example.com')->sole();
         $this->assertSame(20, $perf->habits()->count());
         foreach ($perf->habits as $habit) {
-            $this->assertSame('2023-12-27', $habit->frequencies()->sole()->effective_from);
+            $this->assertSame(11, $habit->frequencies()->count());
+            $this->assertSame('2023-12-27', $habit->frequencies()->min('effective_from'));
         }
-        $this->assertGreaterThan(20 * 1096 * 0.7, Completion::whereIn('habit_id', $perf->habits()->pluck('id'))->count());
+        $this->assertSame(5, $perf->habits->filter(fn (Habit $habit) => $habit->timeline()->latest()->isMonthly())->count());
+        $this->assertGreaterThan(20 * 1096 * 0.6, Completion::whereIn('habit_id', $perf->habits()->pluck('id'))->count());
 
-        // La de demostración: meses de historial, algo que enseñar y el día de hoy sin marcar.
+        // La de demostración: meses de historial, algo que enseñar y el día de hoy sin marcar, con
+        // hábitos mensuales de una marca por mes como mucho.
         $demo = User::where('email', 'demo@example.com')->sole();
         $done = Completion::whereIn('habit_id', $demo->habits()->pluck('id'));
         $this->assertLessThan('2026-07-01', (clone $done)->min('date'));
         $this->assertSame('2026-12-26', (clone $done)->max('date'));
+        $monthly = $demo->habits->filter(fn (Habit $habit) => $habit->timeline()->latest()->isMonthly());
+        $this->assertCount(2, $monthly);
+        foreach ($monthly as $habit) {
+            $dates = $habit->completions()->pluck('date');
+            $this->assertGreaterThan(2, $dates->count());
+            $this->assertCount($dates->count(), $dates->map(fn (string $date) => substr($date, 0, 7))->unique());
+        }
 
         // En local, Laravel exige el token CSRF a las peticiones de los tests.
         $this->app['env'] = 'testing';

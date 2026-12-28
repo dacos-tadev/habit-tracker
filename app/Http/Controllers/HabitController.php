@@ -15,6 +15,11 @@ use Illuminate\Http\Request;
 
 class HabitController
 {
+    private const FREQUENCY_MESSAGES = [
+        'days.required' => 'Choose at least one day.',
+        'days.required_if' => 'Choose at least one day.',
+    ];
+
     public function index(#[CurrentUser] User $user): View
     {
         return view('habits', ['habits' => $user->habits()->orderBy('id')->get()]);
@@ -40,9 +45,14 @@ class HabitController
 
     public function store(Request $request, #[CurrentUser] User $user): RedirectResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:100']]);
+        // Sin abrir «More options», o sin enviar la frecuencia, toca todos los días.
+        $data = $request->validate(
+            ['name' => ['required', 'string', 'max:100'], ...$this->frequencyRules('required_if:type,weekly')],
+            self::FREQUENCY_MESSAGES,
+            ['days.*' => 'day'],
+        );
 
-        $user->addHabit($data['name']);
+        $user->addHabit($data['name'], $this->frequency($data));
 
         return to_route('today');
     }
@@ -52,11 +62,10 @@ class HabitController
         // Los errores van en una bolsa propia del hábito: se enseñan en su tarjeta, no en la de otro.
         $data = $request->validateWithBag("habit{$habit->id}", [
             'habit_name' => ['required', 'string', 'max:100'],
-            'days' => ['required', 'array'],
-            'days.*' => ['integer', 'between:1,7'],
-        ], ['days.required' => 'Choose at least one day.'], ['habit_name' => 'name', 'days.*' => 'day']);
+            ...$this->frequencyRules('required'),
+        ], self::FREQUENCY_MESSAGES, ['habit_name' => 'name', 'days.*' => 'day']);
 
-        $frequency = new Frequency(array_map(intval(...), $data['days']));
+        $frequency = $this->frequency($data);
         // Los días tal como se cargaron no son un cambio: en otro dispositivo pueden ser ya otros.
         $changed = $request->input('loaded') !== $frequency->code();
 
@@ -71,5 +80,29 @@ class HabitController
         $habit->delete();
 
         return to_route('today');
+    }
+
+    /**
+     * El tipo y los días. Los de un hábito mensual no cuentan: el formulario los envía igual.
+     *
+     * @return array<string, list<string>>
+     */
+    private function frequencyRules(string $daysRequired): array
+    {
+        return [
+            'type' => ['sometimes', 'in:weekly,monthly'],
+            'days' => ['exclude_if:type,monthly', $daysRequired, 'array'],
+            'days.*' => ['integer', 'between:1,7'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  Lo validado con frequencyRules().
+     */
+    private function frequency(array $data): Frequency
+    {
+        return ($data['type'] ?? null) === 'monthly'
+            ? Frequency::monthly()
+            : new Frequency(array_map(intval(...), $data['days'] ?? Frequency::EVERY_DAY));
     }
 }

@@ -55,7 +55,8 @@
                                 @else
                                     @php($state = $calendar->days[$date])
                                     <td data-date="{{ $date }}" data-state="{{ $state->value }}" @if ($date === $today) aria-current="date" @endif>
-                                        @if (in_array($date, $calendar->markable, true))
+                                        @if (isset($calendar->markable[$date]))
+                                            @php($unmarked = $signs[$calendar->markable[$date]->value] ?? null)
                                             <button
                                                 type="button"
                                                 class="day"
@@ -66,7 +67,7 @@
                                             >
                                                 {{ (int) substr($date, 8) }}
                                                 <span class="yes"><x-icon name="check" /></span>
-                                                <span class="no"><x-icon :name="$signs[$date === $today ? 'pending' : 'missed']" /></span>
+                                                <span class="no">@if ($unmarked)<x-icon :name="$unmarked" />@endif</span>
                                             </button>
                                         @else
                                             <span class="day">
@@ -91,12 +92,17 @@
                 @endforeach
             </ul>
 
-            @foreach ($calendar->markable as $date)
+            @foreach (array_keys($calendar->markable) as $date)
                 <p class="card-alert" role="alert" data-alert="{{ $date }}" data-label="{{ gmdate('j F', strtotime("$date UTC")) }}"></p>
             @endforeach
 
             @if ($calendar->markable !== [])
-                <p class="note">Tap an outlined day to correct it. You can change today and the last 7 days.</p>
+                <p class="note">
+                    Tap an outlined day to correct it. You can change today and the last 7 days.
+                    @if ($frequency->isMonthly())
+                        Only one day a month.
+                    @endif
+                </p>
             @endif
 
             @unless ($hasCompletions)

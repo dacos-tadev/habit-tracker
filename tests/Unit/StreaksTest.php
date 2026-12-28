@@ -70,4 +70,43 @@ class StreaksTest extends TestCase
 
         $this->assertSame([3, 3], [$streaks->current, $streaks->best]);
     }
+
+    /**
+     * @param  list<string>  $done
+     */
+    #[DataProvider('monthlyCases')]
+    public function test_a_monthly_habit(array $done, string $today, int $current, int $best): void
+    {
+        $streaks = Streaks::of(new Timeline(['2026-01-20' => Frequency::monthly()]), $done, $today);
+
+        $this->assertSame([$current, $best], [$streaks->current, $streaks->best]);
+    }
+
+    /**
+     * @return array<string, array{list<string>, string, int, int}>
+     */
+    public static function monthlyCases(): array
+    {
+        $three = ['2026-01-25', '2026-02-01', '2026-03-31'];
+
+        return [
+            'three months in a row' => [$three, '2026-03-31', 3, 3],
+            'the month in course does not break it' => [$three, '2026-04-30', 3, 3],
+            'a month without it breaks it' => [$three, '2026-05-01', 0, 3],
+            'done again after the gap' => [[...$three, '2026-05-02'], '2026-05-02', 1, 3],
+            'before the habit does not count' => [['2026-01-19'], '2026-01-31', 0, 0],
+        ];
+    }
+
+    public function test_marks_from_before_a_switch_to_monthly_do_not_count(): void
+    {
+        $timeline = new Timeline([
+            '2026-01-01' => new Frequency(Frequency::EVERY_DAY),
+            '2026-03-10' => Frequency::monthly(),
+        ]);
+
+        $streaks = Streaks::of($timeline, ['2026-01-05', '2026-02-05', '2026-03-05'], '2026-03-20');
+
+        $this->assertSame([0, 0], [$streaks->current, $streaks->best]);
+    }
 }

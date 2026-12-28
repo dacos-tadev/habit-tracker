@@ -13,51 +13,26 @@
     </header>
 
     <main data-today="{{ $today }}" data-timezone="{{ $timezone }}">
-        @if ($cards->isNotEmpty())
-            <ul class="habits">
-                @foreach ($cards as ['habit' => $habit, 'done' => $done, 'streaks' => $streaks, 'frequency' => $frequency])
-                    {{-- Un guardado rechazado vuelve con la tarjeta abierta, para leer el motivo. --}}
-                    @php($open = $errors->getBag("habit{$habit->id}")->any())
-                    <li class="habit">
-                        <div class="about">
-                            <h2>
-                                <button type="button" class="expand" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="edit-{{ $habit->id }}">
-                                    <span>{{ $habit->name }}</span>
-                                    <x-icon name="chevron-down" />
-                                </button>
-                            </h2>
-                            <p class="streak" aria-live="polite" aria-atomic="true">
-                                Streak <span data-current>{{ $streaks->current }}</span>
-                                · Best <span data-best>{{ $streaks->best }}</span>
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            class="check"
-                            aria-label="Done: {{ $habit->name }}"
-                            aria-pressed="{{ $done ? 'true' : 'false' }}"
-                            data-url="{{ route('completions.store', [$habit, $today], false) }}"
-                        >
-                            <x-icon name="check" />
-                        </button>
-                        <p class="card-alert" role="alert" data-alert></p>
-                        {{-- El formulario se pone aquí al abrir la tarjeta; el de un guardado rechazado ya viene. --}}
-                        <div
-                            class="quick-edit"
-                            id="edit-{{ $habit->id }}"
-                            data-action="{{ route('habits.update', $habit, false) }}"
-                            data-name="{{ $habit->name }}"
-                            data-frequency="{{ $frequency->code() }}"
-                            @if (! $open) hidden @endif
-                        >
-                            @if ($open)
-                                <x-habit-edit :habit="$habit" :frequency="$frequency" />
-                            @endif
-                            <a href="{{ route('habits.show', $habit, false) }}">History</a>
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
+        @if ($daily->isNotEmpty() || $monthly->isNotEmpty())
+            @if ($daily->isNotEmpty())
+                <ul class="habits">
+                    @foreach ($daily as $card)
+                        @include('today-card', [...$card, 'heading' => 'h2'])
+                    @endforeach
+                </ul>
+            @else
+                <p class="note">Nothing due today.</p>
+            @endif
+            @if ($monthly->isNotEmpty())
+                <section class="monthly" aria-labelledby="this-month">
+                    <h2 id="this-month">This month</h2>
+                    <ul class="habits">
+                        @foreach ($monthly as $card)
+                            @include('today-card', [...$card, 'heading' => 'h3'])
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
         @else
             <div class="empty">
                 @if ($hasHabits)
@@ -76,11 +51,25 @@
         <x-habit-edit />
     </template>
 
-    <dialog id="new-habit" aria-labelledby="new-habit-title" @if ($errors->has('name')) data-autoopen @endif>
+    @php
+        // La bolsa por defecto es la del alta: los errores de una tarjeta van en la suya.
+        $rejected = $errors->hasAny(['name', 'type', 'days', 'days.*']);
+        $daysError = $errors->first('days') ?: $errors->first('days.*');
+    @endphp
+    <dialog id="new-habit" aria-labelledby="new-habit-title" @if ($rejected) data-autoopen @endif>
         <h2 id="new-habit-title">New habit</h2>
         <form method="post" action="{{ route('habits.store') }}" data-busy="Adding…">
             @csrf
             <x-field name="name" label="Name" maxlength="100" autocomplete="off" />
+            <details class="more" @if ($daysError || $errors->has('type')) open @endif>
+                <summary>More options</summary>
+                @include('frequency-fields', [
+                    'id' => 'new',
+                    'type' => $rejected && old('type') === 'monthly' ? 'monthly' : 'weekly',
+                    'days' => $rejected ? array_map(intval(...), (array) old('days', [])) : \App\Domain\Frequency::EVERY_DAY,
+                    'daysError' => $daysError,
+                ])
+            </details>
             <button type="submit">Add habit</button>
         </form>
         <form method="dialog">

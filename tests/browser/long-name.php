@@ -21,7 +21,11 @@ view()->share('errors', new ViewErrorBag);
 $habit = (new Habit)->forceFill(['id' => 1, 'name' => str_repeat('W', 100)]);
 
 $html = view('today', [
-    'cards' => collect([['habit' => $habit, 'done' => false, 'frequency' => new Frequency(Frequency::EVERY_DAY), 'streaks' => new Streaks(1234, 1234)]]),
+    'daily' => collect([[
+        'habit' => $habit, 'done' => false, 'locked' => false, 'date' => '2026-01-01',
+        'frequency' => new Frequency(Frequency::EVERY_DAY), 'streaks' => new Streaks(1234, 1234),
+    ]]),
+    'monthly' => collect(),
     'hasHabits' => true,
     'today' => '2026-01-01',
     'timezone' => 'Europe/Madrid',

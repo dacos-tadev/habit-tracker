@@ -41,17 +41,38 @@ class Habit extends Model
     }
 
     /**
-     * Solo se marcan y desmarcan los días de Timeline::markableDates(). Devuelve false si el día
-     * no se admite.
+     * Solo se marcan y desmarcan los días de Timeline::markableDates(), y un hábito mensual admite
+     * una marca por mes.
+     *
+     * @return ?string Por qué no se admite, o null si queda guardado.
      */
-    public function markDone(string $date, string $today): bool
+    public function markDone(string $date, string $today): ?string
     {
-        return $this->writeIfMarkable($date, $today, fn () => $this->completions()->firstOrCreate(['date' => $date]));
+        return $this->writeIfMarkable($date, $today, function (Timeline $timeline) use ($date) {
+            $month = $timeline->monthOf($date);
+            $taken = $month === null ? null
+                : $this->completions()->whereBetween('date', $month)->where('date', '!=', $date)->first();
+            if ($taken !== null) {
+                $day = gmdate('j F', strtotime("$taken->date UTC"));
+
+                return "This month is already done on $day. Unmark that day first.";
+            }
+            $this->completions()->firstOrCreate(['date' => $date]);
+
+            return null;
+        });
     }
 
-    public function markNotDone(string $date, string $today): bool
+    /**
+     * @return ?string Por qué no se admite, o null si queda guardado.
+     */
+    public function markNotDone(string $date, string $today): ?string
     {
-        return $this->writeIfMarkable($date, $today, fn () => $this->completions()->where('date', $date)->delete());
+        return $this->writeIfMarkable($date, $today, function () use ($date) {
+            $this->completions()->where('date', $date)->delete();
+
+            return null;
+        });
     }
 
     /**
@@ -99,15 +120,18 @@ class Habit extends Model
         });
     }
 
-    private function writeIfMarkable(string $date, string $today, Closure $write): bool
+    /**
+     * @param  Closure(Timeline): ?string  $write
+     */
+    private function writeIfMarkable(string $date, string $today, Closure $write): ?string
     {
         return $this->locked(function () use ($date, $today, $write) {
-            if (! in_array($date, $this->load('frequencies')->timeline()->markableDates($today), true)) {
-                return false;
+            $timeline = $this->load('frequencies')->timeline();
+            if (! in_array($date, $timeline->markableDates($today), true)) {
+                return 'This day can no longer be marked. Reload the page.';
             }
-            $write();
 
-            return true;
+            return $write($timeline);
         });
     }
 }
