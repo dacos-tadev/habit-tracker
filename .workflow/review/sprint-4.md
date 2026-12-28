@@ -27,3 +27,13 @@ Rango revisado: `fase-review..HEAD` (tickets 31, 32, 33, 13, 14, 34 y 35). Se pa
 Rango revisado: `fase-verify.7..HEAD`, que es solo el commit `ce1c0fa`: `egulias/email-validator` pasa de 4.0.5 a 4.0.7 en `composer.lock`, sin código de la aplicación. `deslop` no encontró nada que limpiar, `thermo-nuclear-code-quality-review` lo aprobó sin hallazgos y `/code-review high` no encontró fallos. Ninguna de las tres revisiones leyó el código del paquete entre las dos versiones. Sobre ese commit, `lint`, `typecheck`, `test` y `audit` terminan con código 0.
 
 Important abiertos: 0
+
+## Tercer ciclo de BUILD (tickets 37 a 39)
+
+Rango revisado: `fase-verify.8..17a272b`. `deslop` no encontró nada que limpiar. `thermo-nuclear-code-quality-review` lo aprobó sin bloqueos y propuso dejar escrito en `docs/PROJECT.md` por qué la segunda pasada de tests usa `phpunit` directamente; se hizo en `17a272b`. `/code-review high` no encontró fallos; esa revisión leyó el diff, pero no ejecutó comandos de comprobación ni medidas. Antes de ella, sobre el contenido de `17a272b`, `lint`, `typecheck`, `test` y `audit` terminaron con código 0.
+
+| Severidad | Fichero y línea | Hallazgo | Qué se hizo |
+|---|---|---|---|
+| Nit | `docs/PROJECT.md:177` | No constaba por qué la pasada sin PCOV no usa `artisan test`. | Corregido. |
+
+Important abiertos: 0

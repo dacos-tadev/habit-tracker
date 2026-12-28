@@ -1,34 +1,34 @@
 # Estado del proyecto
 
-VERIFY del Sprint 4, segundo ciclo, cerrada el 2026-12-28: **FALLA**.
+Tercer BUILD del sprint 4 cerrado el 2026-12-28: tickets 37 a 39.
 
-**Siguiente paso:** BUILD con los dos tickets de `docs/verify/sprint-4.md`. Si el tercer VERIFY falla, decide Diego.
+**Siguiente:** tercer VERIFY. Si falla, decide Diego.
 
-## Qué falla
+## Antes de verificar
 
-- Today: p95 705 a 839 ms (límite 800).
-- `test`: 1 en 2 de 9 ejecuciones; rachas 101 ms (límite 100).
-- Todo va lento (`/login` 355 ms, antes 100). Reiniciar Docker y medir antes de tocar código.
+- Medir `/login` (`npm run perf -- /login`; en Git Bash, `MSYS_NO_PATHCONV=1`): bien, 100 ms; con 300 o más, los tiempos no valen.
+- La lentitud es del puente entre Docker y `C:`; va y viene (ticket 38). Sacar el proyecto de `C:` lo decide Diego (ADR 0010).
+- Últimas: Today p95 197 a 439 ms; `test` 32 a 41 s.
 
 ## Observaciones sin tocar
 
 - El calendario dice «Only one day a month.» sobre días aún diarios.
 - Cancelar el aviso de cambio de tipo pierde el foco.
-- Sin revisar tema claro ni teclado completo.
-- Sobran en `docs/verify/`: `sprint-4-casos.php`, `estado-recorte.*`.
+- Sin revisar tema claro ni teclado.
+- Sobran en `docs/verify/`: `sprint-4-casos.php`, `Sprint4CasosTest.php`, `estado-recorte.*`.
 
 ## Aplazado por Diego
 
-- Antes del ticket 15: resultado de escrituras de `Habit` y formulario repartido entre Blade y JavaScript.
+- Antes del ticket 15: escrituras de `Habit` y formulario duplicado en Blade y JavaScript.
 - `docs/REVIEW.md`, puntos 10 a 13.
 
 ## Pendiente de Diego
 
-- `docs/SPRINTS.md` omite los tickets 30 a 36.
-- Con correo caído, la pantalla afirma haber enviado el enlace (con el 21).
+- `docs/SPRINTS.md` omite los tickets 30 a 39.
+- Con correo caído, afirma haber enviado el enlace (con el 21).
 - `email[]` a mano da 500.
 - `tsc` no revisa `scripts/perf.js`: pide `@types/node`.
-- Tras el MVP: `README.md` y ficheros del flujo.
+- Tras el MVP: `README.md`, ficheros del flujo.
 
 ## Decisiones vivas
 
@@ -38,13 +38,13 @@ VERIFY del Sprint 4, segundo ciclo, cerrada el 2026-12-28: **FALLA**.
 
 ## Avisos
 
-- La IA no toca `.env` ni `.env.example`.
+- No tocar `.env` ni `.env.example`.
 - Antes de migrar: `docker compose exec mysql db-backup`.
 - Los tests vacían su base.
 - CSRF: probar por wifi.
 - Vaciar vistas: `docker compose exec -u www-data app php artisan view:clear`.
-- Navegador de prueba: no usar `password` como contraseña.
+- Navegador de prueba: nunca contraseña `password`.
 - `security-review` falla sin `origin/HEAD`.
-- El ticket 23 pide credenciales de Google.
+- El ticket 23 pide credenciales Google.
 
 Sin bloqueos.

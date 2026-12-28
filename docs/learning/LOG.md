@@ -134,3 +134,9 @@ D: Cerramos el informe con FALLA, en lugar de repetir medidas hasta que alguna p
 C: Un test con límite de tiempo puede pasar muchas veces y fallar cuando el ordenador va lento.
 E: La suite pasó dos veces y falló después; la lección es repetir las pruebas que miden tiempos.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · build · Sprint 4, tickets 37 a 39
+D: Medimos el tiempo de las rachas sin PCOV, como corren las páginas, en lugar de subir el límite.
+C: La instrumentación que mide la cobertura ralentiza el código y puede falsear un test que mide tiempos.
+E: Las medidas justo después de reiniciar Docker seguían lentas; la lección es esperar y volver a medir.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
