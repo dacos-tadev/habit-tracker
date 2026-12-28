@@ -30,10 +30,10 @@ Rendimiento (ADR 0010, límite 800 ms): las medidas varían mucho sin causa cono
 - La IA no puede leer ni escribir `.env` ni `.env.example`.
 - La base real es de uso diario: copiar con `docker compose exec mysql db-backup` antes de migrar.
 - Los tests vacían la base de pruebas: no lanzarlos durante pruebas en vivo.
-- El CSRF se prueba por la IP de la wifi: en `localhost` se acepta sin token.
-- Las skills de interfaz no se activaron en BUILD.
-- `security-review` falla sin `origin/HEAD`: revisar el rango a mano.
-- Para el ticket 23, Diego crea antes las credenciales de Google.
+- El CSRF se prueba por la wifi: en `localhost` se acepta sin token.
+- Sin skills de interfaz en BUILD.
+- `security-review` falla sin `origin/HEAD`: revisar a mano.
+- El ticket 23 pide credenciales de Google.
 
 ## Bloqueos
 
