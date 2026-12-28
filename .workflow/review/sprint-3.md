@@ -24,4 +24,12 @@ Rango revisado: `fase-verify.4..HEAD` (tickets 26, 27, 28, 09, 10, 29, 11 y 12).
 
 Today dio un p95 de 1089 ms en la aplicación real, por encima del límite de 800. Parte era del equipo, porque marcar también se había triplicado, y parte de las vistas compiladas en `/mnt/c`. Por decisión de Diego, `compose.yaml` las lleva ahora a `/tmp`: Today 669 ms, pantalla del hábito 726 ms y marcar 485 ms. Este cambio tampoco ha pasado por la revisión de código.
 
+## Segunda vuelta: ticket 30
+
+Rango revisado: `fase-verify.5..HEAD`, que es el commit `7435753`. Actualiza `league/commonmark` de 2.11.5 a 2.12.0 en `composer.lock` y añade el ticket. `deslop` y `thermo-nuclear-code-quality-review` no encontraron nada que cambiar. `/code-review high` no encontró fallos de corrección ni de seguridad. Las cuatro comprobaciones terminan con código 0 sobre ese commit.
+
+| Severidad | Fichero y línea | Hallazgo | Qué se hizo |
+|---|---|---|---|
+| Nit | `.scratch/mvp/issues/30-aviso-de-seguridad-en-audit.md:9` | El ticket dice ser del Sprint 3, pero `docs/SPRINTS.md` no lo lista. | Pendiente: la IA no puede editar ese fichero y lo decide Diego. |
+
 Important abiertos: 0

@@ -1,8 +1,8 @@
 # Estado del proyecto
 
-- **Fase:** VERIFY del Sprint 3 cerrado el 2026-12-28 con resultado **FALLA**. Informe en `docs/verify/sprint-3.md`.
-- **Qué falla:** solo `audit`, por un aviso de ese día en `league/commonmark` 2.11.5, dependencia de Laravel; la 2.12.0 ya existe. Los 15 criterios del sprint cumplen.
-- **Siguiente paso:** BUILD del Sprint 3 con el ticket del informe y después VERIFY, segundo ciclo.
+- **Fase:** BUILD del Sprint 3, segunda vuelta, cerrada el 2026-12-28.
+- **Hecho:** los ocho tickets del sprint y el 30 (`league/commonmark` 2.12.0). Las cuatro comprobaciones en 0. Sin hallazgos Important.
+- **Siguiente paso:** VERIFY del Sprint 3, segundo ciclo, con `fase.ps1`. El primero (`docs/verify/sprint-3.md`) falló solo por `audit`.
 
 ## Para el Sprint 4, antes del ticket 13
 
@@ -15,6 +15,7 @@ Rendimiento (ADR 0010, límite 800 ms): las medidas varían mucho sin causa cono
 
 ## Pendiente de que decida Diego
 
+- `docs/SPRINTS.md` no lista el ticket 30 y la IA no puede editarlo.
 - Con el correo caído, al volver a entrar la pantalla afirma haber enviado el enlace (puede ir con el 21).
 - `tsc` no revisa `scripts/perf.js`: pide `@types/node`.
 - Con la letra grande, el botón de marcar queda a la izquierda.

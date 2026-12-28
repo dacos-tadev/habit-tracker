@@ -92,3 +92,9 @@ D: Dimos el sprint por fallido por audit, aunque el aviso sea de hoy, en lugar d
 C: En localhost el navegador declara el mismo origen y Laravel acepta esa cabecera en lugar del token.
 E: Mi prueba sin token borró un hábito inventado de tests; la lección es probar CSRF por la wifi.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · build · Sprint 3, ticket 30
+D: Actualizamos solo league/commonmark en composer.lock, en lugar de declararlo en composer.json o ignorar el aviso.
+C: El fichero composer.lock fija versiones exactas, así que una dependencia indirecta se actualiza sin tocar composer.json.
+E: No hubo errores al arreglarlo; queda el riesgo de que un aviso nuevo tumbe audit sin cambiar código.
+R: PREREQ DEVELOPMENT-TOOLS
