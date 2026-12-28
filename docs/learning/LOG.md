@@ -140,3 +140,9 @@ D: Medimos el tiempo de las rachas sin PCOV, como corren las páginas, en lugar 
 C: La instrumentación que mide la cobertura ralentiza el código y puede falsear un test que mide tiempos.
 E: Las medidas justo después de reiniciar Docker seguían lentas; la lección es esperar y volver a medir.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · verify · Sprint 4, tercer ciclo
+D: Probamos las marcas simultáneas con peticiones HTTP reales, en lugar de fiarnos del test del bloqueo.
+C: Un test que comprueba un bloqueo de base de datos no demuestra cuántas filas quedan guardadas.
+E: El guardián bloqueó el informe porque su texto nombraba un fichero protegido; conviene citarlo indirectamente.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE EVALUATION

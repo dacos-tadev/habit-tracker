@@ -1,21 +1,21 @@
 # Estado del proyecto
 
-Tercer BUILD del sprint 4 cerrado el 2026-12-28: tickets 37 a 39.
+VERIFY del sprint 4 superado el 2026-12-28, al tercer ciclo, sobre `2b75b35` (`docs/verify/sprint-4.md`).
 
-**Siguiente:** tercer VERIFY. Si falla, decide Diego.
+**Siguiente:** REVIEW del sprint 4.
 
-## Antes de verificar
+## Tiempos
 
-- Medir `/login` (`npm run perf -- /login`; en Git Bash, `MSYS_NO_PATHCONV=1`): bien, 100 ms; con 300 o más, los tiempos no valen.
-- La lentitud es del puente entre Docker y `C:`; va y viene (ticket 38). Sacar el proyecto de `C:` lo decide Diego (ADR 0010).
-- Últimas: Today p95 197 a 439 ms; `test` 32 a 41 s.
+- Medir antes `/login` (`npm run perf -- /login`; en Git Bash, `MSYS_NO_PATHCONV=1`): normal, 100 ms; con 300 o más, los tiempos no valen.
+- La lentitud es del puente entre Docker y `C:` (ticket 38). Moverlo lo decide Diego (ADR 0010).
+- Últimas: Today p95 182 a 207 ms; `test` 30 a 58 s (límite 60).
 
 ## Observaciones sin tocar
 
 - El calendario dice «Only one day a month.» sobre días aún diarios.
-- Cancelar el aviso de cambio de tipo pierde el foco.
-- Sin revisar tema claro ni teclado.
-- Sobran en `docs/verify/`: `sprint-4-casos.php`, `Sprint4CasosTest.php`, `estado-recorte.*`.
+- Cancelar el aviso de cambio de tipo pierde el foco (`.claude/rules/ui.md`).
+- Sin revisar tema claro, teclado.
+- Sobran en `docs/verify/`: `sprint-4-casos.php`, `Sprint4CasosTest.php`, `Sprint4Casos3Test.php`, `estado-recorte.*`.
 
 ## Aplazado por Diego
 
