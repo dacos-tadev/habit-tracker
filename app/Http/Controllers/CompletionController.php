@@ -11,21 +11,18 @@ use Illuminate\Http\JsonResponse;
 
 class CompletionController
 {
-    public function store(#[CurrentUser] User $user, string $habit, string $date): JsonResponse
+    public function store(#[CurrentUser] User $user, Habit $habit, string $date): JsonResponse
     {
-        // El hábito se busca entre los del usuario: uno ajeno responde 404.
-        $model = $user->habits()->findOrFail($habit);
         $today = $user->today();
 
-        return $this->answer($model->markDone($date, $today), $model, $today);
+        return $this->answer($habit->markDone($date, $today), $habit, $today);
     }
 
-    public function destroy(#[CurrentUser] User $user, string $habit, string $date): JsonResponse
+    public function destroy(#[CurrentUser] User $user, Habit $habit, string $date): JsonResponse
     {
-        $model = $user->habits()->findOrFail($habit);
         $today = $user->today();
 
-        return $this->answer($model->markNotDone($date, $today), $model, $today);
+        return $this->answer($habit->markNotDone($date, $today), $habit, $today);
     }
 
     /**

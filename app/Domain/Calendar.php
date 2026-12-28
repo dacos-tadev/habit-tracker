@@ -32,7 +32,7 @@ final readonly class Calendar
     public static function of(Timeline $timeline, array $doneDates, string $today, mixed $asked): self
     {
         $current = substr($today, 0, 7);
-        $first = substr($timeline->firstDay() ?? $today, 0, 7);
+        $first = substr($timeline->firstDay(), 0, 7);
         $month = is_string($asked) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', $asked) === 1
             && $asked >= $first && $asked <= $current ? $asked : $current;
 

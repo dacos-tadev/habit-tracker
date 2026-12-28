@@ -8,6 +8,7 @@ use App\Models\HabitFrequency;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\TestCase;
@@ -274,6 +275,28 @@ class HabitEditTest extends TestCase
             ->assertNotFound();
 
         $this->assertSame('Read', $this->habit->refresh()->name);
+    }
+
+    /**
+     * @param  list<int>  $days
+     */
+    #[TestWith([[1, 3]])] // solo el nombre
+    #[TestWith([[5]])]
+    public function test_saving_a_habit_that_has_just_been_deleted_responds_404(array $days): void
+    {
+        // Otra petición lo borra justo después de que esta lo encuentre.
+        Habit::retrieved(fn (Habit $habit) => DB::table('habits')->delete());
+
+        $this->put("/habits/{$this->habit->id}", ['habit_name' => 'Gone', 'days' => $days])->assertNotFound();
+
+        $this->assertDatabaseEmpty('habit_frequencies');
+    }
+
+    public function test_a_guest_is_sent_to_the_login_screen(): void
+    {
+        auth()->logout();
+
+        $this->get("/habits/{$this->habit->id}")->assertRedirect('/login');
     }
 
     public function test_the_card_can_be_expanded_and_links_to_the_history(): void

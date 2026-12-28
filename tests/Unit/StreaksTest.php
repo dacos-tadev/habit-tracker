@@ -70,11 +70,4 @@ class StreaksTest extends TestCase
 
         $this->assertSame([3, 3], [$streaks->current, $streaks->best]);
     }
-
-    public function test_a_habit_without_frequencies_has_no_streak(): void
-    {
-        $streaks = Streaks::of(new Timeline([]), ['2026-03-09'], '2026-03-09');
-
-        $this->assertSame([0, 0], [$streaks->current, $streaks->best]);
-    }
 }

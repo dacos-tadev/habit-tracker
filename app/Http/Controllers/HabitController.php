@@ -6,6 +6,7 @@ use App\Domain\Calendar;
 use App\Domain\Frequency;
 use App\Domain\Streaks;
 use App\Models\Completion;
+use App\Models\Habit;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
@@ -19,17 +20,15 @@ class HabitController
         return view('habits', ['habits' => $user->habits()->orderBy('id')->get()]);
     }
 
-    public function show(Request $request, #[CurrentUser] User $user, string $habit): View
+    public function show(Request $request, #[CurrentUser] User $user, Habit $habit): View
     {
-        // El hábito se busca entre los del usuario: uno ajeno responde 404.
-        $model = $user->habits()->with('frequencies')->findOrFail($habit);
         $today = $user->today();
-        $done = Completion::datesOf($model->id);
+        $done = Completion::datesOf($habit->id);
 
-        $timeline = $model->timeline();
+        $timeline = $habit->timeline();
 
         return view('habit', [
-            'habit' => $model,
+            'habit' => $habit,
             'frequency' => $timeline->latest(),
             'today' => $today,
             'timezone' => $user->timezone,
@@ -48,12 +47,10 @@ class HabitController
         return to_route('today');
     }
 
-    public function update(Request $request, #[CurrentUser] User $user, string $habit): RedirectResponse
+    public function update(Request $request, #[CurrentUser] User $user, Habit $habit): RedirectResponse
     {
-        $model = $user->habits()->findOrFail($habit);
-
         // Los errores van en una bolsa propia del hábito: se enseñan en su tarjeta, no en la de otro.
-        $data = $request->validateWithBag("habit{$model->id}", [
+        $data = $request->validateWithBag("habit{$habit->id}", [
             'habit_name' => ['required', 'string', 'max:100'],
             'days' => ['required', 'array'],
             'days.*' => ['integer', 'between:1,7'],
@@ -63,15 +60,15 @@ class HabitController
         // Los días tal como se cargaron no son un cambio: en otro dispositivo pueden ser ya otros.
         $changed = $request->input('loaded') !== $frequency->code();
 
-        $model->edit($data['habit_name'], $changed ? $frequency : null, $user->today());
+        $habit->edit($data['habit_name'], $changed ? $frequency : null, $user->today());
 
         return back();
     }
 
-    public function destroy(#[CurrentUser] User $user, string $habit): RedirectResponse
+    public function destroy(Habit $habit): RedirectResponse
     {
         // Sus frecuencias y sus marcas se borran en cascada, en la base.
-        $user->habits()->findOrFail($habit)->delete();
+        $habit->delete();
 
         return to_route('today');
     }

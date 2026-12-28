@@ -55,29 +55,26 @@ class Habit extends Model
     }
 
     /**
-     * Guarda el nombre y los días a la vez: o los dos, o ninguno.
-     *
-     * La frecuencia nueva vale desde hoy, o desde mañana si hoy está marcado, y el pasado no se
-     * toca. Antes se borra lo que hubiera desde ese día y no se guarda una igual a la vigente: así,
-     * deshacer un cambio el mismo día deja el historial como estaba. Sin frecuencia, solo cambia el
-     * nombre.
+     * Guarda el nombre y la frecuencia a la vez: o los dos, o ninguno. Qué cambia y desde cuándo lo
+     * decide Timeline. Sin frecuencia, solo cambia el nombre.
      */
     public function edit(string $name, ?Frequency $frequency, string $today): void
     {
         $this->locked(function () use ($name, $frequency, $today) {
             $this->update(['name' => $name]);
-            // El formulario reenvía los días guardados: cambiar solo el nombre no mueve un cambio
-            // que empieza mañana.
-            if ($frequency === null || $this->frequencies()->orderByDesc('effective_from')->first()?->weekdays === $frequency->bits()) {
+            if ($frequency === null) {
                 return;
             }
-            $from = $this->completions()->where('date', $today)->exists()
-                ? gmdate('Y-m-d', strtotime("$today UTC") + 86400)
-                : $today;
-            $this->frequencies()->where('effective_from', '>=', $from)->delete();
 
-            if ($this->frequencies()->orderByDesc('effective_from')->first()?->weekdays !== $frequency->bits()) {
-                $this->frequencies()->create(['effective_from' => $from, 'weekdays' => $frequency->bits()]);
+            $doneToday = $this->completions()->where('date', $today)->exists();
+            $change = $this->load('frequencies')->timeline()->change($frequency, $today, $doneToday);
+            if ($change === null) {
+                return;
+            }
+
+            $this->frequencies()->where('effective_from', '>=', $change['from'])->delete();
+            if ($change['frequency'] !== null) {
+                $this->frequencies()->create(['effective_from' => $change['from'], 'weekdays' => $change['frequency']->bits()]);
             }
             $this->unsetRelation('frequencies');
         });
@@ -85,7 +82,8 @@ class Habit extends Model
 
     /**
      * Cada escritura va en una transacción que bloquea la fila del hábito: otra petición no puede
-     * cambiar la frecuencia entre lo que se comprueba y lo que se guarda.
+     * cambiar la frecuencia entre lo que se comprueba y lo que se guarda. Si entretanto lo han
+     * borrado, responde 404.
      *
      * @template T
      *
@@ -95,7 +93,7 @@ class Habit extends Model
     private function locked(Closure $write): mixed
     {
         return DB::transaction(function () use ($write) {
-            $this->newQuery()->whereKey($this->id)->lockForUpdate()->first();
+            $this->newQuery()->whereKey($this->id)->lockForUpdate()->firstOrFail();
 
             return $write();
         });

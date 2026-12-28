@@ -5,6 +5,10 @@ use App\Http\Controllers\HabitController;
 use App\Http\Controllers\TodayController;
 use Illuminate\Support\Facades\Route;
 
+// Un hábito se busca siempre entre los del usuario conectado: uno ajeno responde 404, sin que cada
+// acción tenga que acordarse.
+Route::bind('habit', fn (string $id) => request()->user()->habits()->findOrFail($id));
+
 // no-store: «atrás» no debe enseñar una copia vieja, ni los hábitos después de cerrar la sesión.
 Route::middleware(['auth', 'verified', 'cache.headers:no_store'])->group(function () {
     Route::get('/', TodayController::class)->name('today');

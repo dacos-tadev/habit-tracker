@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Domain\Frequency;
 use App\Domain\Timeline;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -38,7 +39,52 @@ class TimelineTest extends TestCase
             iterator_to_array($timeline->dueDates('2026-03-20'), false),
         );
         $this->assertSame([], iterator_to_array($timeline->dueDates('2026-03-08'), false));
-        $this->assertSame([], iterator_to_array((new Timeline([]))->dueDates('2026-03-20'), false));
+    }
+
+    public function test_it_cannot_be_built_without_frequencies(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Timeline([]);
+    }
+
+    /**
+     * De lunes y miércoles desde el 9. Hoy es lunes 16.
+     *
+     * @param  list<int>  $days
+     * @param  ?array{string, list<int>|null}  $expected  Desde qué día, y qué días se guardan.
+     */
+    #[TestWith([[1, 3], false, null])] // lo mismo: nada
+    #[TestWith([[5], false, ['2026-03-16', [5]]])]
+    #[TestWith([[5], true, ['2026-03-17', [5]]])] // con hoy marcado, desde mañana
+    public function test_a_change_starts_today_or_tomorrow_if_today_is_marked(array $days, bool $doneToday, ?array $expected): void
+    {
+        $timeline = new Timeline(['2026-03-09' => new Frequency([1, 3])]);
+
+        $change = $timeline->change(new Frequency($days), '2026-03-16', $doneToday);
+
+        $this->assertSame($expected, $change === null ? null : [$change['from'], $change['frequency']?->days()]);
+    }
+
+    public function test_undoing_a_change_the_same_day_only_removes_it(): void
+    {
+        $timeline = new Timeline(['2026-03-09' => new Frequency([1, 3]), '2026-03-16' => new Frequency([5])]);
+
+        $change = $timeline->change(new Frequency([1, 3]), '2026-03-16', false);
+
+        $this->assertSame(['from' => '2026-03-16', 'frequency' => null], $change);
+    }
+
+    // Sin nada anterior que la repita, la nueva se guarda aunque se borre la única.
+    public function test_changing_a_habit_created_today_keeps_it_starting_today(): void
+    {
+        $timeline = new Timeline(['2026-03-16' => new Frequency([1])]);
+
+        $change = $timeline->change(new Frequency([5]), '2026-03-16', false);
+
+        $this->assertNotNull($change);
+        $this->assertSame('2026-03-16', $change['from']);
+        $this->assertSame([5], $change['frequency']?->days());
     }
 
     /**

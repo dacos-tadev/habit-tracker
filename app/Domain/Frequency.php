@@ -38,11 +38,24 @@ final readonly class Frequency
     }
 
     /**
+     * @return list<int>
+     */
+    public function days(): array
+    {
+        return array_values(array_filter(self::EVERY_DAY, $this->includes(...)));
+    }
+
+    /**
      * La frecuencia escrita como texto, para que un formulario recuerde con cuál se cargó.
      */
     public function code(): string
     {
-        return implode(',', array_filter(self::EVERY_DAY, $this->includes(...)));
+        return implode(',', $this->days());
+    }
+
+    public function equals(self $other): bool
+    {
+        return $this->bits === $other->bits;
     }
 
     /**

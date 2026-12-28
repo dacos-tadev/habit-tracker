@@ -2,6 +2,8 @@
 
 namespace App\Domain;
 
+use InvalidArgumentException;
+
 /**
  * La única definición de si un hábito toca un día. Las fechas son 'Y-m-d', sin hora.
  */
@@ -15,23 +17,50 @@ final class Timeline
      */
     public function __construct(private array $frequencies)
     {
+        // Un hábito siempre tiene al menos la frecuencia con la que se creó.
+        if ($frequencies === []) {
+            throw new InvalidArgumentException('A timeline needs at least one frequency.');
+        }
         ksort($this->frequencies);
     }
 
     /**
      * La última frecuencia guardada, aunque empiece mañana: la que enseña el formulario.
      */
-    public function latest(): ?Frequency
+    public function latest(): Frequency
     {
-        return $this->frequencies[array_key_last($this->frequencies)] ?? null;
+        return $this->frequencies[array_key_last($this->frequencies)];
     }
 
     /**
      * El día en que empieza el hábito: antes no existía.
      */
-    public function firstDay(): ?string
+    public function firstDay(): string
     {
         return array_key_first($this->frequencies);
+    }
+
+    /**
+     * Qué hay que guardar para que valga $new: se borra lo que empiece en `from` o después y, si
+     * viene `frequency`, se añade en ese día. Vale desde hoy, o desde mañana si hoy está marcado, y
+     * el pasado no se toca. No se guarda una igual a la anterior: así, deshacer un cambio el mismo
+     * día deja el historial como estaba.
+     *
+     * @return ?array{from: string, frequency: ?Frequency} null si no cambia nada.
+     */
+    public function change(Frequency $new, string $today, bool $doneToday): ?array
+    {
+        // El formulario reenvía la última guardada: cambiar solo el nombre no mueve un cambio que
+        // empieza mañana.
+        if ($new->equals($this->latest())) {
+            return null;
+        }
+
+        $from = $doneToday ? gmdate('Y-m-d', strtotime("$today UTC") + 86400) : $today;
+        $kept = array_filter($this->frequencies, fn (string $start) => $start < $from, ARRAY_FILTER_USE_KEY);
+        $previous = $kept === [] ? null : $kept[array_key_last($kept)];
+
+        return ['from' => $from, 'frequency' => $previous !== null && $new->equals($previous) ? null : $new];
     }
 
     /**
