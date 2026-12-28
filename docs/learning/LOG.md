@@ -110,3 +110,9 @@ D: Pasamos al Sprint 4 los fallos de datos y la regla de frecuencias, en lugar d
 C: Si dos respuestas llegan desordenadas, la pantalla enseña la última que llega, aunque sea la más antigua.
 E: Al admitir los siete días anteriores perdimos el rechazo que protegía Today a medianoche; la lección es revisar quién dependía de cada límite.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · build · Sprint 4
+D: Guardamos las vistas compiladas en una carpeta por usuario, en lugar de una carpeta común de Apache.
+C: Cambiar la fecha de un fichero con touch exige ser su dueño; tener permiso sobre la carpeta no basta.
+E: El calendario mensual ofrecía días imposibles de marcar; la lección es probar también el mes ya cerrado por una marca antigua.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
