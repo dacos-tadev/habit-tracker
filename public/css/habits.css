@@ -270,7 +270,8 @@ form:has([name='type'][value='monthly']:checked) :is(.days, .days + .error) {
     margin-bottom: 0.75rem;
 }
 
-.more .error {
+/* Dentro de «More options» no hay hueco de rejilla que compense el margen negativo del aviso. */
+.more .days + .error {
     margin-top: 0.5rem;
 }
 

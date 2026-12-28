@@ -164,4 +164,37 @@ class MonthlyHabitTest extends TestCase
         preg_match('/<dialog id="new-habit".*?<\/dialog>/s', $content, $dialog);
         $this->assertSame(1, substr_count($dialog[0], ' autofocus'));
     }
+
+    // Hoy es 16. Con la marca del día 8, que ya no se puede quitar, el mes está cerrado.
+    public function test_when_the_mark_of_the_month_is_locked_no_day_of_that_month_is_offered(): void
+    {
+        $this->habit->completions()->create(['date' => '2026-03-08']);
+
+        $this->get("/habits/{$this->habit->id}")->assertDontSee('data-url="', false);
+        $this->putJson($this->url('2026-03-16'))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'This month is already done on 8 March.');
+    }
+
+    public function test_the_calendar_says_one_day_a_month_only_while_it_is_monthly(): void
+    {
+        $this->travelTo('2026-03-16 12:00:00 UTC');
+        $habit = $this->user->addHabit('Read', from: '2026-03-01');
+        $habit->frequencies()->create(['effective_from' => '2026-03-17', 'weekdays' => null]);
+
+        $this->get("/habits/{$habit->id}")->assertDontSee('Only one day a month.');
+    }
+
+    public function test_a_rejected_new_habit_shows_the_options_that_were_chosen(): void
+    {
+        $open = function (array $chosen): bool {
+            $content = (string) $this->from('/')->followingRedirects()->post('/habits', ['name' => ' ', ...$chosen])->getContent();
+
+            return preg_match('/<details class="more"\s+open/', $content) === 1;
+        };
+
+        $this->assertTrue($open(['type' => 'monthly']));
+        $this->assertTrue($open(['type' => 'weekly', 'days' => [1]]));
+        $this->assertFalse($open(['type' => 'weekly', 'days' => [1, 2, 3, 4, 5, 6, 7]]));
+    }
 }

@@ -57,18 +57,22 @@
         // La bolsa por defecto es la del alta: los errores de una tarjeta van en la suya.
         $rejected = $errors->hasAny(['name', 'type', 'days', 'days.*']);
         $daysError = $errors->first('days') ?: $errors->first('days.*');
+        $type = $rejected && old('type') === 'monthly' ? 'monthly' : 'weekly';
+        $days = $rejected ? array_map(intval(...), (array) old('days', [])) : \App\Domain\Frequency::EVERY_DAY;
+        // Lo elegido tiene que verse: con «More options» cerrado, se crearía algo que no está a la vista.
+        $moreOpen = $daysError || $errors->has('type') || $type === 'monthly' || count($days) < 7;
     @endphp
     <dialog id="new-habit" aria-labelledby="new-habit-title" @if ($rejected) data-autoopen @endif>
         <h2 id="new-habit-title">New habit</h2>
         <form method="post" action="{{ route('habits.store') }}" data-busy="Adding…" novalidate>
             @csrf
             <x-field name="name" label="Name" maxlength="100" autocomplete="off" />
-            <details class="more" @if ($daysError || $errors->has('type')) open @endif>
+            <details class="more" @if ($moreOpen) open @endif>
                 <summary>More options</summary>
                 @include('frequency-fields', [
                     'id' => 'new',
-                    'type' => $rejected && old('type') === 'monthly' ? 'monthly' : 'weekly',
-                    'days' => $rejected ? array_map(intval(...), (array) old('days', [])) : \App\Domain\Frequency::EVERY_DAY,
+                    'type' => $type,
+                    'days' => $days,
                     'daysError' => $daysError,
                     // Con el nombre también mal, el foco va al nombre, que está antes.
                     'focusDays' => ! $errors->has('name'),

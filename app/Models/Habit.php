@@ -48,7 +48,7 @@ class Habit extends Model
      */
     public function markDone(string $date, string $today): ?string
     {
-        return $this->writeIfMarkable($date, $today, function (Timeline $timeline) use ($date) {
+        return $this->writeIfMarkable($date, $today, function (Timeline $timeline) use ($date, $today) {
             [$from, $to] = $timeline->occasionOf($date);
             // Con un solo día no puede haber otra marca: se ahorra la consulta.
             $taken = $from === $to ? null
@@ -56,7 +56,10 @@ class Habit extends Model
             if ($taken !== null) {
                 $day = gmdate('j F', strtotime("$taken->date UTC"));
 
-                return "This month is already done on $day. Unmark that day first.";
+                // Solo se pide desmarcar lo que todavía se puede desmarcar.
+                $undo = in_array($taken->date, $timeline->markableDates($today), true) ? ' Unmark that day first.' : '';
+
+                return "This month is already done on $day.$undo";
             }
             $this->completions()->firstOrCreate(['date' => $date]);
 

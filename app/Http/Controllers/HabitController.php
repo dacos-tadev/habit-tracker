@@ -35,6 +35,8 @@ class HabitController
         return view('habit', [
             'habit' => $habit,
             'frequency' => $timeline->latest(),
+            // Lo que vale hoy: el formulario enseña la última, que puede empezar mañana.
+            'monthly' => $timeline->typeOn($today)['monthly'],
             'today' => $today,
             'timezone' => $user->timezone,
             'streaks' => Streaks::of($timeline, $done, $today),

@@ -99,7 +99,7 @@
             @if ($calendar->markable !== [])
                 <p class="note">
                     Tap an outlined day to correct it. You can change today and the last 7 days.
-                    @if ($frequency->isMonthly())
+                    @if ($monthly)
                         Only one day a month.
                     @endif
                 </p>

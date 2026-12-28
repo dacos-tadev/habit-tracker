@@ -67,9 +67,15 @@ final readonly class Calendar
             };
         }
 
+        $correctable = $timeline->markableDates($today);
+        $locked = array_diff(array_keys($done), $correctable);
         $markable = [];
-        foreach (array_intersect($timeline->markableDates($today), array_keys($days)) as $date) {
-            $markable[$date] = $unmarked($date);
+        foreach (array_intersect($correctable, array_keys($days)) as $date) {
+            // Con el mes cumplido por una marca que ya no se puede quitar, ese día no se podrá marcar.
+            [$from, $to] = $timeline->occasionOf($date);
+            if (array_filter($locked, fn (string $other) => $other >= $from && $other <= $to) === []) {
+                $markable[$date] = $unmarked($date);
+            }
         }
 
         return new self(
