@@ -1,48 +1,50 @@
 # Estado del proyecto
 
-- **Fase:** BUILD del Sprint 4, segundo ciclo, cerrada el 2026-12-28.
-- **Siguiente paso:** VERIFY del Sprint 4 (`fase.ps1`), si no lo hizo la tarea nocturna.
+VERIFY del Sprint 4, segundo ciclo, cerrada el 2026-12-28: **FALLA**.
 
-## Hecho
+**Siguiente paso:** BUILD con los dos tickets de `docs/verify/sprint-4.md`. Si el tercer VERIFY falla, decide Diego.
 
-Todos los tickets resueltos. El 36 sube `egulias/email-validator` a 4.0.7 y las cuatro comprobaciones pasan. El primer VERIFY solo falló por `audit`.
+## Qué falla
 
-## Observaciones de VERIFY, sin tocar
+- Today: p95 705 a 839 ms (límite 800).
+- `test`: 1 en 2 de 9 ejecuciones; rachas 101 ms (límite 100).
+- Todo va lento (`/login` 355 ms, antes 100). Reiniciar Docker y medir antes de tocar código.
+
+## Observaciones sin tocar
 
 - El calendario dice «Only one day a month.» sobre días aún diarios.
+- Cancelar el aviso de cambio de tipo pierde el foco.
 - Sin revisar tema claro ni teclado completo.
-- Sobran `sprint-4-casos.php` y los dos `estado-recorte.*` de `docs/verify/`.
+- Sobran en `docs/verify/`: `sprint-4-casos.php`, `estado-recorte.*`.
 
 ## Aplazado por Diego
 
-- Antes del ticket 15: el resultado de las escrituras de `Habit` y el formulario repartido entre Blade y JavaScript.
-- Puntos 10 a 13 de `docs/REVIEW.md`.
+- Antes del ticket 15: resultado de escrituras de `Habit` y formulario repartido entre Blade y JavaScript.
+- `docs/REVIEW.md`, puntos 10 a 13.
 
-## Pendiente de que decida Diego
+## Pendiente de Diego
 
-- `docs/SPRINTS.md` no lista los tickets 30 a 36.
-- Con el correo caído, la pantalla afirma haber enviado el enlace (con el 21).
-- `email[]` enviado a mano da 500 en Fortify.
+- `docs/SPRINTS.md` omite los tickets 30 a 36.
+- Con correo caído, la pantalla afirma haber enviado el enlace (con el 21).
+- `email[]` a mano da 500.
 - `tsc` no revisa `scripts/perf.js`: pide `@types/node`.
 - Tras el MVP: `README.md` y ficheros del flujo.
 
 ## Decisiones vivas
 
-- Un hábito archivado es de solo lectura y archivar pone a cero la racha actual.
-- Un mensual desmarcado y vuelto a tocar sin recargar conserva el día anterior.
+- Hábito archivado: solo lectura; archivar pone a cero la racha actual.
+- Mensual desmarcado y remarcado sin recargar conserva el día anterior.
 - Un aviso nuevo de `audit` detiene el sprint.
 
 ## Avisos
 
-- La IA no puede tocar `.env` ni `.env.example`.
+- La IA no toca `.env` ni `.env.example`.
 - Antes de migrar: `docker compose exec mysql db-backup`.
-- Los tests vacían la base de pruebas.
-- El CSRF se prueba por wifi.
+- Los tests vacían su base.
+- CSRF: probar por wifi.
 - Vaciar vistas: `docker compose exec -u www-data app php artisan view:clear`.
-- En el navegador de prueba, no usar `password` de contraseña.
+- Navegador de prueba: no usar `password` como contraseña.
 - `security-review` falla sin `origin/HEAD`.
 - El ticket 23 pide credenciales de Google.
 
-## Bloqueos
-
-Ninguno.
+Sin bloqueos.

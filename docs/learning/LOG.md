@@ -128,3 +128,9 @@ D: Actualizamos solo egulias/email-validator en composer.lock, en lugar de ignor
 C: Una restricción como ^4.0 en el framework permite subir a un parche sin tocar composer.json.
 E: No hubo errores; queda sin leer el cambio interno del paquete, confiando en los tests del registro.
 R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
+
+## 2026-12-28 · verify · Sprint 4, segundo ciclo
+D: Cerramos el informe con FALLA, en lugar de repetir medidas hasta que alguna pasada cumpliera.
+C: Un test con límite de tiempo puede pasar muchas veces y fallar cuando el ordenador va lento.
+E: La suite pasó dos veces y falló después; la lección es repetir las pruebas que miden tiempos.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
