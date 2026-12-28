@@ -170,6 +170,48 @@ class HabitEditTest extends TestCase
     }
 
     /**
+     * Guarda desde una pantalla que se cargó con los días $loaded.
+     *
+     * @param  list<int>  $days
+     */
+    private function saveFromScreen(string $loaded, array $days, string $name): void
+    {
+        $this->from('/')->put("/habits/{$this->habit->id}", ['habit_name' => $name, 'days' => $days, 'loaded' => $loaded])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_changing_only_the_name_from_an_old_screen_keeps_the_new_days(): void
+    {
+        $this->get('/')->assertSee('name="loaded" value="1,3"', false);
+        $this->save([self::FRIDAY]); // desde el otro dispositivo
+        $before = $this->history();
+
+        $this->saveFromScreen('1,3', [self::MONDAY, self::WEDNESDAY], 'Read more');
+
+        $this->assertSame($before, $this->history());
+        $this->assertSame('Read more', $this->habit->refresh()->name);
+    }
+
+    public function test_days_changed_on_an_old_screen_are_saved(): void
+    {
+        $this->save([self::FRIDAY]);
+
+        $this->saveFromScreen('1,3', [self::MONDAY], 'Read');
+
+        $this->assertSame($this->bits([self::MONDAY]), $this->history()['2026-03-16']);
+    }
+
+    public function test_after_a_rejected_save_the_form_still_knows_the_days_it_was_loaded_with(): void
+    {
+        $this->save([self::FRIDAY]);
+
+        // En la pantalla del hábito: hoy ya no toca y Today no tiene su tarjeta.
+        $this->from("/habits/{$this->habit->id}")->followingRedirects()
+            ->put("/habits/{$this->habit->id}", ['habit_name' => ' ', 'days' => [1, 3], 'loaded' => '1,3'])
+            ->assertSee('name="loaded" value="1,3"', false);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     #[TestWith([['habit_name' => 'Read'], 'Choose at least one day.'])]

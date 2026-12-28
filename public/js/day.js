@@ -16,6 +16,8 @@ export function dateIn(timeZone, instant) {
 /**
  * @param {string} shown  La fecha que enseña la pantalla.
  * @param {string} timeZone  La de la cuenta.
+ * @returns {() => boolean} Para antes de enviar: si ha cambiado el día desde que se cargó la
+ *   página, la recarga y devuelve true.
  */
 export function watchDay(shown, timeZone) {
     let reloading = false;
@@ -24,6 +26,9 @@ export function watchDay(shown, timeZone) {
         reloading = true;
         location.reload();
     };
+    // Con la página a la vista no salta ningún evento a medianoche. Se compara con el día en que
+    // se cargó, no con `shown`: con el reloj adelantado no se podría marcar nunca.
+    const opened = dateIn(timeZone, new Date());
     const check = () => {
         if (dateIn(timeZone, new Date()) !== shown) reload();
     };
@@ -40,4 +45,11 @@ export function watchDay(shown, timeZone) {
     // del móvil adelantado, no hay bucle.
     const [navigation] = /** @type {PerformanceNavigationTiming[]} */ (performance.getEntriesByType('navigation'));
     if (navigation?.type !== 'reload') check();
+
+    return () => {
+        if (dateIn(timeZone, new Date()) === opened) return false;
+        reload();
+
+        return true;
+    };
 }

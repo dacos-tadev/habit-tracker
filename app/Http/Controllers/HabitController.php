@@ -59,7 +59,11 @@ class HabitController
             'days.*' => ['integer', 'between:1,7'],
         ], ['days.required' => 'Choose at least one day.'], ['habit_name' => 'name', 'days.*' => 'day']);
 
-        $model->edit($data['habit_name'], new Frequency(array_map(intval(...), $data['days'])), $user->today());
+        $frequency = new Frequency(array_map(intval(...), $data['days']));
+        // Los días tal como se cargaron no son un cambio: en otro dispositivo pueden ser ya otros.
+        $changed = $request->input('loaded') !== $frequency->code();
+
+        $model->edit($data['habit_name'], $changed ? $frequency : null, $user->today());
 
         return back();
     }

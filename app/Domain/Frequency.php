@@ -38,6 +38,14 @@ final readonly class Frequency
     }
 
     /**
+     * La frecuencia escrita como texto, para que un formulario recuerde con cuál se cargó.
+     */
+    public function code(): string
+    {
+        return implode(',', array_filter(self::EVERY_DAY, $this->includes(...)));
+    }
+
+    /**
      * @param  int  $isoWeekday  1 es lunes y 7, domingo.
      */
     public function includes(int $isoWeekday): bool

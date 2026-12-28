@@ -8,12 +8,15 @@
     $days = $failed
         ? array_map(intval(...), (array) old('days', []))
         : array_filter(\App\Domain\Frequency::EVERY_DAY, $frequency->includes(...));
+    // Con qué se cargó el formulario: guardar sin tocarlo no deshace un cambio hecho desde otro sitio.
+    $loaded = $failed && is_string(old('loaded')) ? old('loaded') : $frequency->code();
     $daysError = $bag->first('days') ?: $bag->first('days.*');
     $id = "habit-{$habit->id}";
 @endphp
 <form method="post" action="{{ route('habits.update', $habit, false) }}" data-busy="Saving…">
     @csrf
     @method('PUT')
+    <input type="hidden" name="loaded" value="{{ $loaded }}">
     {{-- Escrito a mano y no con x-field: este formulario se repite en cada tarjeta, y cada
          componente Blade de más se nota en la carga de Today. --}}
     <div class="field">

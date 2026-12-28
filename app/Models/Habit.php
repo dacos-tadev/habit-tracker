@@ -59,15 +59,16 @@ class Habit extends Model
      *
      * La frecuencia nueva vale desde hoy, o desde mañana si hoy está marcado, y el pasado no se
      * toca. Antes se borra lo que hubiera desde ese día y no se guarda una igual a la vigente: así,
-     * deshacer un cambio el mismo día deja el historial como estaba.
+     * deshacer un cambio el mismo día deja el historial como estaba. Sin frecuencia, solo cambia el
+     * nombre.
      */
-    public function edit(string $name, Frequency $frequency, string $today): void
+    public function edit(string $name, ?Frequency $frequency, string $today): void
     {
         $this->locked(function () use ($name, $frequency, $today) {
             $this->update(['name' => $name]);
             // El formulario reenvía los días guardados: cambiar solo el nombre no mueve un cambio
             // que empieza mañana.
-            if ($this->frequencies()->orderByDesc('effective_from')->first()?->weekdays === $frequency->bits()) {
+            if ($frequency === null || $this->frequencies()->orderByDesc('effective_from')->first()?->weekdays === $frequency->bits()) {
                 return;
             }
             $from = $this->completions()->where('date', $today)->exists()

@@ -21,7 +21,7 @@ test('the date is the one of the account time zone, not the one of the device', 
 function open({ at, loadedBy = 'navigate' }) {
     mock.timers.reset();
     mock.timers.enable({ apis: ['Date'], now: new Date(at) });
-    const page = { reloads: 0, visibility: 'visible', listeners: /** @type {Record<string, (event: any) => void>} */ ({}) };
+    const page = { reloads: 0, dayChanged: () => false, visibility: 'visible', listeners: /** @type {Record<string, (event: any) => void>} */ ({}) };
     const listen = (/** @type {string} */ name, /** @type {(event: any) => void} */ listener) => (page.listeners[name] = listener);
     globalThis.document = /** @type {any} */ ({
         addEventListener: listen,
@@ -33,7 +33,7 @@ function open({ at, loadedBy = 'navigate' }) {
     globalThis.location = /** @type {any} */ ({ reload: () => page.reloads++ });
     mock.method(performance, 'getEntriesByType', () => [{ type: loadedBy }]);
 
-    watchDay('2026-03-10', 'Europe/Madrid');
+    page.dayChanged = watchDay('2026-03-10', 'Europe/Madrid');
 
     return page;
 }
@@ -90,4 +90,21 @@ test('a page loaded from the cache with an old date reloads', () => {
 
 test('if the date still differs after reloading, it does not loop', () => {
     assert.equal(open({ at: nextDay, loadedBy: 'reload' }).reloads, 0);
+});
+
+test('before sending, a page left open past midnight reloads instead', () => {
+    const page = open({ at: '2026-03-10T22:59:00Z' }); // 23:59 en Madrid
+
+    assert.equal(page.dayChanged(), false);
+    mock.timers.setTime(new Date('2026-03-10T23:01:00Z').getTime());
+
+    assert.equal(page.dayChanged(), true);
+    assert.equal(page.reloads, 1);
+});
+
+test('with the clock of the device ahead, the page can still be used', () => {
+    const page = open({ at: nextDay, loadedBy: 'reload' });
+
+    assert.equal(page.dayChanged(), false);
+    assert.equal(page.reloads, 0);
 });
