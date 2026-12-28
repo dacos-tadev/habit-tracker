@@ -203,4 +203,14 @@ class EmailVerificationTest extends TestCase
 
         $this->assertTrue($user->refresh()->hasVerifiedEmail());
     }
+
+    public function test_in_local_the_screen_says_where_the_email_is(): void
+    {
+        $this->actingAs(User::factory()->unverified()->create());
+
+        $this->get('/email/verify')->assertDontSee('localhost:8025');
+
+        $this->app['env'] = 'local';
+        $this->get('/email/verify')->assertSee('http://localhost:8025')->assertSee('opens only from the computer');
+    }
 }

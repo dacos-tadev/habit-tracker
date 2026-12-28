@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { showStreaks, toggle } from '../../public/js/completion.js';
+import { inOrder, showStreaks, toggle } from '../../public/js/completion.js';
 
 /** Lo que completion.js usa de un botón. */
 function button(pressed = 'false') {
@@ -112,4 +112,40 @@ test('the new streaks are written where the page shows them', () => {
     showStreaks(root)({ current: 9, best: 12 });
 
     assert.deepEqual([current.textContent, best.textContent], ['9', '12']);
+});
+
+test('an answer older than the one already shown is not painted', async () => {
+    /** @type {((response: any) => void)[]} */
+    const answers = [];
+    const send = inOrder(() => new Promise((resolve) => answers.push(resolve)));
+    /** @type {unknown[]} */
+    const shown = [];
+    const tap = () => toggle(button(), send, ignore, (streaks) => shown.push(streaks));
+
+    const first = tap();
+    const second = tap();
+    answers[1](saved(4, 4));
+    await second;
+    answers[0](saved(0, 4));
+    await first;
+
+    assert.deepEqual(shown, [saved(4, 4)]);
+});
+
+test('if the last request fails, the answer of the one before is still painted', async () => {
+    /** @type {{ resolve: (response: any) => void, reject: (error: Error) => void }[]} */
+    const answers = [];
+    const send = inOrder(() => new Promise((resolve, reject) => answers.push({ resolve, reject })));
+    /** @type {unknown[]} */
+    const shown = [];
+    const tap = () => toggle(button(), send, ignore, (streaks) => shown.push(streaks));
+
+    const first = tap();
+    const second = tap();
+    answers[1].reject(new Error('Could not save.'));
+    await second;
+    answers[0].resolve(saved(2, 4));
+    await first;
+
+    assert.deepEqual(shown, [saved(2, 4)]);
 });

@@ -4,12 +4,12 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Sprint:** 4
 
 **Origen:** P2 3, 14 y 15 de `docs/REVIEW.md`.
 
-- [ ] Si dos correcciones responden en desorden, se queda la racha de la última petición enviada.
-- [ ] Ningún formulario muestra el aviso propio del navegador: un campo vacío, un correo mal escrito y una contraseña corta se explican en la página y en inglés.
-- [ ] En el entorno local, la pantalla de verificación dice que el correo está en `http://localhost:8025` y que solo se abre desde el ordenador. Fuera de local no lo dice.
+- [x] Si dos correcciones responden en desorden, se queda la racha de la última petición enviada.
+- [x] Ningún formulario muestra el aviso propio del navegador: un campo vacío, un correo mal escrito y una contraseña corta se explican en la página y en inglés.
+- [x] En el entorno local, la pantalla de verificación dice que el correo está en `http://localhost:8025` y que solo se abre desde el ordenador. Fuera de local no lo dice.

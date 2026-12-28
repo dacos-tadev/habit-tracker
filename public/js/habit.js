@@ -1,9 +1,10 @@
-import { showStreaks, toggle } from './completion.js';
+import { inOrder, showStreaks, toggle } from './completion.js';
 import { watchDay } from './day.js';
 import './dialogs.js';
 import { send } from './request.js';
 
 const show = showStreaks(document);
+const sendInOrder = inOrder(send);
 
 for (const button of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('button[data-day]'))) {
     // Cada día con su aviso, que dice cuál es: tocar otro no borra el fallo.
@@ -11,7 +12,7 @@ for (const button of /** @type {NodeListOf<HTMLElement>} */ (document.querySelec
     button.addEventListener('click', () =>
         toggle(
             button,
-            send,
+            sendInOrder,
             (message) => (alert.textContent = message && `${alert.dataset.label}: ${message}`),
             (streaks) => {
                 show(streaks);

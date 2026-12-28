@@ -12,6 +12,11 @@
             @endif
 
             <p>We sent a link to <strong>{{ auth()->user()->email }}</strong>. Open it to start using Habit Tracker.</p>
+
+            @env('local')
+                {{-- En local los correos no salen del ordenador: se quedan en Mailpit. --}}
+                <p>The email does not reach your inbox. Read it at <a href="http://localhost:8025">http://localhost:8025</a>, which opens only from the computer running the app.</p>
+            @endenv
         @endif
 
         @error('resend')

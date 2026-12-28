@@ -60,7 +60,7 @@
     @endphp
     <dialog id="new-habit" aria-labelledby="new-habit-title" @if ($rejected) data-autoopen @endif>
         <h2 id="new-habit-title">New habit</h2>
-        <form method="post" action="{{ route('habits.store') }}" data-busy="Adding…">
+        <form method="post" action="{{ route('habits.store') }}" data-busy="Adding…" novalidate>
             @csrf
             <x-field name="name" label="Name" maxlength="100" autocomplete="off" />
             <details class="more" @if ($daysError || $errors->has('type')) open @endif>

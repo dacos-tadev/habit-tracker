@@ -6,7 +6,7 @@
             <p class="alert" role="alert">{{ $message }}</p>
         @enderror
 
-        <form method="post" action="{{ route('register.store') }}" data-busy="Creating account…">
+        <form method="post" action="{{ route('register.store') }}" data-busy="Creating account…" novalidate>
             @csrf
             <input type="hidden" name="timezone" data-timezone>
             <x-field name="email" label="Email" type="email" autocomplete="email" />

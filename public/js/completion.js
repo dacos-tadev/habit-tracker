@@ -11,10 +11,30 @@ export function showStreaks(root) {
 }
 
 /**
+ * Varios días escriben en la misma racha y las respuestas pueden llegar desordenadas. Devuelve null
+ * si ya ha contestado una petición enviada después: su racha es más reciente.
+ *
+ * @param {(method: 'PUT' | 'DELETE', url: string) => Promise<{ current: number, best: number }>} send
+ */
+export function inOrder(send) {
+    let sent = 0;
+    let answered = 0;
+
+    return async (/** @type {'PUT' | 'DELETE'} */ method, /** @type {string} */ url) => {
+        const turn = ++sent;
+        const streaks = await send(method, url);
+        if (turn < answered) return null;
+        answered = turn;
+
+        return streaks;
+    };
+}
+
+/**
  * Marca o desmarca un hábito. El botón cambia al instante y vuelve atrás si no se guarda.
  *
  * @param {HTMLElement} button
- * @param {(method: 'PUT' | 'DELETE', url: string) => Promise<{ current: number, best: number }>} send
+ * @param {(method: 'PUT' | 'DELETE', url: string) => Promise<{ current: number, best: number } | null>} send
  * @param {(message: string) => void} report
  * @param {(streaks: { current: number, best: number }) => void} show
  */
@@ -40,5 +60,5 @@ export async function toggle(button, send, report, show) {
     }
 
     // Fuera del try: un fallo al pintar no deshace una marca que ya está guardada.
-    show(streaks);
+    if (streaks) show(streaks);
 }

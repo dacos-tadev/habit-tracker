@@ -2,7 +2,7 @@
     <main class="auth">
         <h1>Log in</h1>
 
-        <form method="post" action="{{ route('login.store') }}" data-busy="Logging in…">
+        <form method="post" action="{{ route('login.store') }}" data-busy="Logging in…" novalidate>
             @csrf
             <x-field name="email" label="Email" type="email" autocomplete="username" />
             <x-field name="password" label="Password" type="password" autocomplete="current-password" />

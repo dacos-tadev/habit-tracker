@@ -18,7 +18,7 @@
     $daysError = $bag->first('days') ?: $bag->first('days.*');
     $id = 'habit-'.($habit->id ?? 'new');
 @endphp
-<form method="post" @if ($habit) action="{{ route('habits.update', $habit, false) }}" @endif data-busy="Saving…">
+<form method="post" @if ($habit) action="{{ route('habits.update', $habit, false) }}" @endif data-busy="Saving…" novalidate>
     @csrf
     @method('PUT')
     <input type="hidden" name="loaded" value="{{ $loaded }}">
