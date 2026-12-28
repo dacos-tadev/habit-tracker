@@ -1,11 +1,11 @@
 # Estado del proyecto
 
-- **Fase:** REVIEW del Sprint 3, cerrada el 2026-12-28. Ningún P1 y quince P2 en `docs/REVIEW.md`; la checklist está rellenada.
+- **Fase:** REVIEW del Sprint 3, cerrada el 2026-12-28. Ningún P1 y quince P2 en `docs/REVIEW.md`.
 - **Siguiente paso:** planificar el Sprint 4 y escribir los tickets de los P2.
 
-## Reparto aprobado para el Sprint 4
+## Sprint 4: puntos de `docs/REVIEW.md` aprobados
 
-- **1 y 2, un ticket, lo más urgente:** marcas en el día equivocado a medianoche y días deshechos desde una pantalla antigua.
+- **1 y 2, un ticket, lo más urgente:** marca equivocada a medianoche y días deshechos desde una pantalla antigua.
 - **5, 7 y 8, otro ticket, antes del 13.**
 - **3, 4, 6, 9, 14 y 15:** durante el sprint. 10 a 13, aplazados.
 
@@ -24,12 +24,11 @@
 ## Decisiones vivas
 
 - Un hábito archivado es de solo lectura y archivar pone a cero la racha actual.
-- Repositorio público.
 - Un aviso nuevo de `audit` detiene el sprint.
 
 ## Avisos
 
-- La IA no puede leer ni escribir `.env` ni `.env.example`.
+- La IA no puede tocar `.env` ni `.env.example`.
 - La base real es de uso diario: copiar con `docker compose exec mysql db-backup` antes de migrar.
 - Los tests vacían la base de pruebas: no lanzarlos en pruebas en vivo.
 - El CSRF se prueba por wifi, no en `localhost`.
