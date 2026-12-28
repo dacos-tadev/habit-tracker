@@ -47,6 +47,8 @@
         @endif
     </main>
 
+    @include('type-change-dialog')
+
     <template id="edit-form">
         <x-habit-edit />
     </template>

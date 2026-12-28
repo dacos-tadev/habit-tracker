@@ -62,9 +62,6 @@ for (const opener of document.querySelectorAll('button[aria-controls]')) {
     });
 }
 
-// El servidor devolvió un error del formulario: se vuelve a abrir para leerlo.
-/** @type {HTMLDialogElement | null} */ (document.querySelector('dialog[data-autoopen]'))?.showModal();
-
 // Lo último: con una zona horaria que el navegador no conoce, lanza un error, y el resto de la
 // página ya funciona.
 const { today, timezone } = /** @type {HTMLElement} */ (document.querySelector('main')).dataset;

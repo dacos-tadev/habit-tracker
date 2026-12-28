@@ -72,7 +72,28 @@ class TimelineTest extends TestCase
 
         $change = $timeline->change(new Frequency([1, 3]), '2026-03-16', false);
 
-        $this->assertSame(['from' => '2026-03-16', 'frequency' => null], $change);
+        $this->assertSame(['from' => '2026-03-16', 'frequency' => null, 'restarts' => false], $change);
+    }
+
+    /**
+     * Diario hasta el 15; desde el 16, mensual. Hoy es 16.
+     *
+     * @param  array<string, ?list<int>>  $rows  null es mensual.
+     * @param  ?list<int>  $new
+     */
+    #[TestWith([['2026-03-09' => [1]], null, false, true])] // a mensual
+    #[TestWith([['2026-03-09' => [1]], [5], false, false])] // solo los días
+    #[TestWith([['2026-03-09' => null], [5], true, true])] // a semanal
+    #[TestWith([['2026-03-09' => [1], '2026-03-16' => null], [1], false, false])] // deshacer el de hoy
+    #[TestWith([['2026-03-09' => [1], '2026-03-17' => null], [5], true, false])] // quitar el de mañana
+    #[TestWith([['2026-03-16' => [1]], null, false, true])] // creado hoy
+    public function test_a_change_says_if_the_streaks_start_again(array $rows, ?array $new, bool $doneToday, bool $restarts): void
+    {
+        $timeline = new Timeline(array_map(fn (?array $days) => new Frequency($days), $rows));
+
+        $change = $timeline->change(new Frequency($new), '2026-03-16', $doneToday);
+
+        $this->assertSame($restarts, $change['restarts'] ?? null);
     }
 
     // Sin nada anterior que la repita, la nueva se guarda aunque se borre la única.

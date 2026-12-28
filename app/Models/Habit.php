@@ -78,26 +78,33 @@ class Habit extends Model
     /**
      * Guarda el nombre y la frecuencia a la vez: o los dos, o ninguno. Qué cambia y desde cuándo lo
      * decide Timeline. Sin frecuencia, solo cambia el nombre.
+     *
+     * Un cambio que reinicia las rachas necesita $confirmed.
+     *
+     * @return ?string Desde qué día valdría el cambio sin confirmar, o null si queda guardado.
      */
-    public function edit(string $name, ?Frequency $frequency, string $today): void
+    public function edit(string $name, ?Frequency $frequency, string $today, bool $confirmed): ?string
     {
-        $this->locked(function () use ($name, $frequency, $today) {
+        return $this->locked(function () use ($name, $frequency, $today, $confirmed) {
+            $change = $frequency === null ? null : $this->load('frequencies')->timeline()->change(
+                $frequency,
+                $today,
+                $this->completions()->where('date', $today)->exists(),
+            );
+            if ($change !== null && $change['restarts'] && ! $confirmed) {
+                return $change['from'];
+            }
+
             $this->update(['name' => $name]);
-            if ($frequency === null) {
-                return;
+            if ($change !== null) {
+                $this->frequencies()->where('effective_from', '>=', $change['from'])->delete();
+                if ($change['frequency'] !== null) {
+                    $this->frequencies()->create(['effective_from' => $change['from'], 'weekdays' => $change['frequency']->bits()]);
+                }
+                $this->unsetRelation('frequencies');
             }
 
-            $doneToday = $this->completions()->where('date', $today)->exists();
-            $change = $this->load('frequencies')->timeline()->change($frequency, $today, $doneToday);
-            if ($change === null) {
-                return;
-            }
-
-            $this->frequencies()->where('effective_from', '>=', $change['from'])->delete();
-            if ($change['frequency'] !== null) {
-                $this->frequencies()->create(['effective_from' => $change['from'], 'weekdays' => $change['frequency']->bits()]);
-            }
-            $this->unsetRelation('frequencies');
+            return null;
         });
     }
 

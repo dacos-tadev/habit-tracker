@@ -69,9 +69,21 @@ class HabitController
         // Los días tal como se cargaron no son un cambio: en otro dispositivo pueden ser ya otros.
         $changed = $request->input('loaded') !== $frequency->code();
 
-        $habit->edit($data['habit_name'], $changed ? $frequency : null, $user->today());
+        $today = $user->today();
+        $unconfirmed = $habit->edit($data['habit_name'], $changed ? $frequency : null, $today, $request->boolean('confirm_type_change'));
 
-        return back();
+        if ($unconfirmed === null) {
+            return back();
+        }
+
+        // Nada guardado: la página vuelve con el aviso, que repite el envío ya confirmado.
+        return back()->with('type-change', [
+            'habit' => $habit->id,
+            'name' => $data['habit_name'],
+            'frequency' => $frequency->code(),
+            'loaded' => $request->input('loaded'),
+            'tomorrow' => $unconfirmed !== $today,
+        ]);
     }
 
     public function destroy(Habit $habit): RedirectResponse

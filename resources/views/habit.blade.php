@@ -131,5 +131,7 @@
                 <button class="quiet" autofocus>Cancel</button>
             </form>
         </dialog>
+
+        @include('type-change-dialog')
     </main>
 </x-layout>

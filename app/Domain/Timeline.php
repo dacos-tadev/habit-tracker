@@ -46,7 +46,10 @@ final class Timeline
      * el pasado no se toca. No se guarda una igual a la anterior: así, deshacer un cambio el mismo
      * día deja el historial como estaba.
      *
-     * @return ?array{from: string, frequency: ?Frequency} null si no cambia nada.
+     * `restarts` dice si las rachas vuelven a cero: cuando deja el tipo que tenía antes de ese día.
+     * Deshacer el mismo día un cambio de tipo no las reinicia.
+     *
+     * @return ?array{from: string, frequency: ?Frequency, restarts: bool} null si no cambia nada.
      */
     public function change(Frequency $new, string $today, bool $doneToday): ?array
     {
@@ -60,7 +63,12 @@ final class Timeline
         $kept = array_filter($this->frequencies, fn (string $start) => $start < $from, ARRAY_FILTER_USE_KEY);
         $previous = $kept === [] ? null : $kept[array_key_last($kept)];
 
-        return ['from' => $from, 'frequency' => $previous !== null && $new->equals($previous) ? null : $new];
+        return [
+            'from' => $from,
+            'frequency' => $previous !== null && $new->equals($previous) ? null : $new,
+            // Un hábito creado hoy no tiene nada anterior: se compara con la que se borra.
+            'restarts' => $new->isMonthly() !== ($previous ?? $this->latest())->isMonthly(),
+        ];
     }
 
     /**

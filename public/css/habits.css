@@ -142,6 +142,10 @@ dialog h2 {
     overflow-wrap: anywhere;
 }
 
+dialog p {
+    margin: 0 0 1rem;
+}
+
 dialog form + form {
     margin-top: 0.75rem;
 }
