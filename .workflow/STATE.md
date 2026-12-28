@@ -9,10 +9,9 @@
 
 ## Observaciones de VERIFY
 
-- Recién pasado a mensual, el calendario dice «Only one day a month.» aunque los días anteriores siguen la regla diaria.
+- El calendario dice «Only one day a month.» sobre días aún diarios.
 - Sin revisar tema claro ni teclado completo.
-- Diego puede borrar `docs/verify/sprint-4-casos.php`, un sobrante.
-- Nits pendientes en `.workflow/review/sprint-4.md`.
+- Sobra `docs/verify/sprint-4-casos.php`.
 
 ## Aplazado por Diego
 
@@ -36,7 +35,7 @@
 ## Avisos
 
 - La IA no puede tocar `.env` ni `.env.example`.
-- Base real de uso diario: `docker compose exec mysql db-backup` antes de migrar.
+- Antes de migrar: `docker compose exec mysql db-backup`.
 - Los tests vacían la base de pruebas.
 - El CSRF se prueba por wifi.
 - Vaciar vistas: `docker compose exec -u www-data app php artisan view:clear`.
