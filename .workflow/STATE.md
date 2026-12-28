@@ -1,7 +1,8 @@
 # Estado del proyecto
 
-- **Fase:** BUILD del Sprint 3 cerrado el 2026-12-27, con todos sus tickets en `resolved`. Revisión en `.workflow/review/sprint-3.md`.
-- **Siguiente paso:** VERIFY del Sprint 3. Falta que Diego confirme desde el móvil que corrige un día y cambia los días.
+- **Fase:** VERIFY del Sprint 3 cerrado el 2026-12-28 con resultado **FALLA**. Informe en `docs/verify/sprint-3.md`.
+- **Qué falla:** solo `audit`, por un aviso de ese día en `league/commonmark` 2.11.5, dependencia de Laravel; la 2.12.0 ya existe. Los 15 criterios del sprint cumplen.
+- **Siguiente paso:** BUILD del Sprint 3 con el ticket del informe y después VERIFY, segundo ciclo.
 
 ## Para el Sprint 4, antes del ticket 13
 
@@ -10,7 +11,7 @@
 
 ## Riesgo
 
-Rendimiento (ADR 0010, límite 800 ms). Las medidas varían hasta el triple sin saber por qué. Today llegó a 1089 ms de p95; con las vistas compiladas en `/tmp` (`compose.yaml`, decidido por Diego) bajó a 669, con la pantalla del hábito en 726. Cada componente Blade por tarjeta cuenta.
+Rendimiento (ADR 0010, límite 800 ms): las medidas varían mucho sin causa conocida. En VERIFY el p95 quedó entre 275 y 492 ms.
 
 ## Pendiente de que decida Diego
 
@@ -27,8 +28,9 @@ Rendimiento (ADR 0010, límite 800 ms). Las medidas varían hasta el triple sin 
 ## Avisos
 
 - La IA no puede leer ni escribir `.env` ni `.env.example`.
-- La base real es de uso diario. Copiar con `docker compose exec mysql db-backup` antes de migrar.
+- La base real es de uso diario: copiar con `docker compose exec mysql db-backup` antes de migrar.
 - Los tests vacían la base de pruebas: no lanzarlos durante pruebas en vivo.
+- El CSRF se prueba por la IP de la wifi: en `localhost` se acepta sin token.
 - Las skills de interfaz no se activaron en BUILD.
 - `security-review` falla sin `origin/HEAD`: revisar el rango a mano.
 - Para el ticket 23, Diego crea antes las credenciales de Google.

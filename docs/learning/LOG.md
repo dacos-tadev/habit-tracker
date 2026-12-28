@@ -86,3 +86,9 @@ D: Sacamos las vistas compiladas de /mnt/c, en lugar de quitar la edición rápi
 C: Cada componente Blade comprueba su fichero compilado en cada petición, y en disco compartido es caro.
 E: Reutilizar un componente por limpieza encareció Today; la lección es medir después de cada refactor.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-28 · verify · Sprint 3
+D: Dimos el sprint por fallido por audit, aunque el aviso sea de hoy, en lugar de excusarlo.
+C: En localhost el navegador declara el mismo origen y Laravel acepta esa cabecera en lugar del token.
+E: Mi prueba sin token borró un hábito inventado de tests; la lección es probar CSRF por la wifi.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
