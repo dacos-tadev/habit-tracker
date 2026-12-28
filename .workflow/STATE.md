@@ -1,8 +1,8 @@
 # Estado del proyecto
 
-- **Fase:** BUILD del Sprint 3, segunda vuelta, cerrada el 2026-12-28.
-- **Hecho:** los ocho tickets del sprint y el 30 (`league/commonmark` 2.12.0). Las cuatro comprobaciones en 0. Sin hallazgos Important.
-- **Siguiente paso:** VERIFY del Sprint 3, segundo ciclo, con `fase.ps1`. El primero (`docs/verify/sprint-3.md`) falló solo por `audit`.
+- **Fase:** VERIFY del Sprint 3, segundo ciclo, cerrada el 2026-12-28. **Pasa.**
+- **Hecho:** los quince criterios del sprint y las cuatro comprobaciones cumplen sobre `2491ff0`. Diego confirmó el móvil. Informe en `docs/verify/sprint-3.md`.
+- **Siguiente paso:** REVIEW del Sprint 3, con `fase.ps1`.
 
 ## Para el Sprint 4, antes del ticket 13
 
@@ -11,7 +11,7 @@
 
 ## Riesgo
 
-Rendimiento (ADR 0010, límite 800 ms): las medidas varían mucho sin causa conocida. En VERIFY el p95 quedó entre 275 y 492 ms.
+Rendimiento (ADR 0010, límite 800 ms): las medidas varían mucho sin causa conocida. En este VERIFY el p95 quedó entre 246 y 456 ms.
 
 ## Pendiente de que decida Diego
 
@@ -32,6 +32,7 @@ Rendimiento (ADR 0010, límite 800 ms): las medidas varían mucho sin causa cono
 - La base real es de uso diario: copiar con `docker compose exec mysql db-backup` antes de migrar.
 - Los tests vacían la base de pruebas: no lanzarlos durante pruebas en vivo.
 - El CSRF se prueba por la wifi: en `localhost` se acepta sin token.
+- En pruebas con navegador, no usar `password` como contraseña: los toques dejan de llegar.
 - Sin skills de interfaz en BUILD.
 - `security-review` falla sin `origin/HEAD`: revisar a mano.
 - El ticket 23 pide credenciales de Google.

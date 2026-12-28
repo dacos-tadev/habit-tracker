@@ -98,3 +98,9 @@ D: Actualizamos solo league/commonmark en composer.lock, en lugar de declararlo 
 C: El fichero composer.lock fija versiones exactas, así que una dependencia indirecta se actualiza sin tocar composer.json.
 E: No hubo errores al arreglarlo; queda el riesgo de que un aviso nuevo tumbe audit sin cambiar código.
 R: PREREQ DEVELOPMENT-TOOLS
+
+## 2026-12-28 · verify · Sprint 3, segundo ciclo
+D: Volvimos a preguntar a Diego por el móvil, en lugar de reutilizar su respuesta sobre el commit anterior.
+C: Un test que simula el vencimiento de una petición prueba el mensaje, pero no los diez segundos de espera.
+E: Con la contraseña «password» los toques del navegador de prueba no llegaban; la lección es comprobar primero que el evento llega.
+R: PREREQ DEVELOPMENT-TOOLS CLAUDE-CODE
