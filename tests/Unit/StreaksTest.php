@@ -6,6 +6,7 @@ use App\Domain\Frequency;
 use App\Domain\Streaks;
 use App\Domain\Timeline;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 class StreaksTest extends TestCase
@@ -45,7 +46,9 @@ class StreaksTest extends TestCase
         ];
     }
 
-    // Sin base de datos: solo el cálculo, que se repite en cada carga de Today.
+    // Sin base de datos: solo el cálculo, que se repite en cada carga de Today. `npm run test` lo
+    // ejecuta aparte y sin PCOV, como las páginas: instrumentado tarda el triple y roza el límite.
+    #[Group('timing')]
     public function test_the_streaks_of_20_habits_with_3_years_take_at_most_100_ms(): void
     {
         $timeline = new Timeline(['2023-03-10' => new Frequency(Frequency::EVERY_DAY)]);
